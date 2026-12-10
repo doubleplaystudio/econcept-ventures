@@ -21,6 +21,9 @@
   // Custom Spring, Bounce 0.15 – von Figma als linear() exportiert
   const SPRING = 'linear(0, 0.0154, 0.0556, 0.1126, 0.1802, 0.2536, 0.3291, 0.4038, 0.4759, 0.5439, 0.6068, 0.6644, 0.7162, 0.7623, 0.803, 0.8385, 0.8691, 0.8953, 0.9175, 0.9361, 0.9515, 0.9643, 0.9746, 0.9829, 0.9894, 0.9945, 0.9984, 1.0013, 1.0033, 1.0047, 1.0056, 1.0061, 1.0063, 1.0062, 1.006, 1.0057, 1.0052, 1.0048, 1.0043, 1.0038, 1.0034, 1.003, 1.0026, 1.0022, 1.0019, 1.0016, 1.0013, 1.0011, 1.0009, 1.0007, 1.0005)';
   const SPRING_FALLBACK = 'cubic-bezier(.34, 1.2, .64, 1)'; // Browser ohne linear()-Support
+  // Custom Spring, Bounce 0.35 (Figma) – verspielter, nur für die Interaktion
+  const POP = 'linear(0, 0.0242, 0.0871, 0.1757, 0.2793, 0.3892, 0.4987, 0.6028, 0.6982, 0.7827, 0.8552, 0.9156, 0.9641, 1.0017, 1.0295, 1.0486, 1.0606, 1.0666, 1.068, 1.0659, 1.0613, 1.0551, 1.048, 1.0405, 1.0331, 1.026, 1.0197, 1.014, 1.0092, 1.0052, 1.002, 0.9996, 0.9978, 0.9965, 0.9958, 0.9954, 0.9954, 0.9955, 0.9959, 0.9963, 0.9968, 0.9973, 0.9978, 0.9983, 0.9987, 0.9991, 0.9994, 0.9997, 0.9999, 1.0001, 1.0002)';
+  const POP_FALLBACK = 'cubic-bezier(.34, 1.56, .64, 1)';
   const OUT_EXPO = 'cubic-bezier(.16, 1, .3, 1)';
   const OUT_SINE = 'cubic-bezier(.33, 1, .68, 1)';
   const IN_OUT_SINE = 'cubic-bezier(.37, 0, .63, 1)';
@@ -38,8 +41,10 @@
     '<svg class="ecb" viewBox="0 0 1457 1457" xmlns="http://www.w3.org/2000/svg" ' +
     (label ? 'role="img" aria-label="' + label.replace(/"/g, '&quot;') + '"' : 'aria-hidden="true"') +
     ' focusable="false"><g class="ecb-logo">' +
-    ['p1', 'p2', 'p3', 'p4'].map(k => '<g class="ecb-petal ecb-' + k + '"><path d="' + PATHS[k] + '"/></g>').join('') +
-    '<g class="ecb-star"><path d="' + PATHS.star + '"/></g></g></svg>';
+    // Je Element eine innere .ecb-fx-Gruppe: Interaktion (Hover, Klick, Magnet) läuft dort,
+    // Bloom und Loop außen – so überschreiben sie sich nicht gegenseitig.
+    ['p1', 'p2', 'p3', 'p4'].map(k => '<g class="ecb-petal ecb-' + k + '"><g class="ecb-fx"><path d="' + PATHS[k] + '"/></g></g>').join('') +
+    '<g class="ecb-star"><g class="ecb-fx ecb-star-fx"><path d="' + PATHS.star + '"/></g></g></g></svg>';
 
   /* ---------- CSS ---------- */
   // Bloom:  Stern ploppt auf, Blätter wachsen im Uhrzeigersinn aus der Mitte, Logo läuft wie ein Windrad aus.
@@ -52,6 +57,12 @@
 .ecb-petal path{fill:var(--logo-petal,#223306)}
 .ecb-star path{fill:var(--logo-star,#8f9880)}
 .ecb-p1{--ecb-d:0s}.ecb-p2{--ecb-d:1s}.ecb-p3{--ecb-d:2s}.ecb-p4{--ecb-d:3s}
+
+/* Interaktion – Stern + Blätter (innere Gruppen) */
+.ecb{--ecb-pop:${POP_FALLBACK}}
+@supports (animation-timing-function: linear(0, 1)){.ecb{--ecb-pop:${POP}}}
+.ecb-fx{transition:scale .8s var(--ecb-pop),rotate 1.2s var(--ecb-pop),translate .9s ${OUT_EXPO}}
+[data-logo-bloom].is-interactive{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 
 /* Bloom – 2,05 s */
 .ecb.is-bloom .ecb-logo{animation:ecb-logo-turn 2.05s ${OUT_EXPO} both}
@@ -107,8 +118,9 @@ span[data-load]{display:inline-block}
     const { svg, mode } = item;
     clearTimeout(item.timer);
     svg.classList.remove('is-bloom', 'is-idle');
+    item.ready = false;
     if (REDUCED || mode === 'static') return 0;
-    if (mode === 'idle') { svg.classList.add('is-idle'); return 0; }
+    if (mode === 'idle') { svg.classList.add('is-idle'); item.ready = true; return 0; }
 
     void svg.getBoundingClientRect(); // Neustart erzwingen (Replay)
     svg.classList.add('is-bloom');
@@ -117,6 +129,7 @@ span[data-load]{display:inline-block}
       if (!svg.classList.contains('is-bloom')) return;
       svg.classList.remove('is-bloom');
       if (mode !== 'bloom') svg.classList.add('is-idle');
+      item.ready = true;
       item.host.dispatchEvent(new CustomEvent('logo-bloom:done', { bubbles: true }));
     };
     const turn = svg.querySelector('.ecb-logo');
@@ -130,6 +143,73 @@ span[data-load]{display:inline-block}
 
     const after = parseFloat(item.host.getAttribute('data-text-after'));
     return isNaN(after) ? TEXT_AFTER_LOGO : after;
+  };
+
+  /* ---------- Interaktion ----------
+     Hover:  Stern dreht 90° weiter (Feder), Blätter gehen im Uhrzeigersinn leicht auf
+     Magnet: Stern folgt dem Cursor ein Stück, sobald er in der Nähe ist
+     Klick:  Stern dreht eine ganze Runde, Blätter ploppen kurz auf (auch Touch)
+     Erst nach dem Bloom aktiv. Der Stern dreht immer weiter im Uhrzeigersinn –
+     dank 4 Zacken sieht jede Endposition aus wie die Ruheposition. */
+  const HOVER_SPIN = 90, CLICK_SPIN = 360;
+  const HOVER_SCALE = 1.06, CLICK_SCALE = 1.14;
+  const MAGNET = 70;          // max. Versatz des Sterns in Logo-Einheiten (viewBox 1457 → ca. 5 % der Logobreite)
+  const MAGNET_RADIUS = 1.6;  // Reichweite als Vielfaches der Logobreite
+
+  const initInteraction = (item) => {
+    const { host, svg } = item;
+    if (REDUCED || item.mode === 'static' || host.getAttribute('data-logo-interactive') === 'false') return;
+    host.classList.add('is-interactive');
+
+    const star = svg.querySelector('.ecb-star-fx');
+    const petals = [...svg.querySelectorAll('.ecb-petal .ecb-fx')];
+    let spin = 0, hovering = false, popTimer = 0;
+
+    const turn = (deg) => { spin += deg; star.style.rotate = spin + 'deg'; };
+    const petalScale = (s, step) => petals.forEach((p, i) => {
+      p.style.transitionDelay = (i * step) + 'ms';
+      p.style.scale = s === 1 ? '' : String(s);
+    });
+
+    host.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse' || !item.ready) return;
+      hovering = true;
+      turn(HOVER_SPIN);
+      petalScale(HOVER_SCALE, 60);
+    });
+    host.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hovering = false;
+      petalScale(1, 60);
+    });
+    host.addEventListener('click', () => {
+      if (!item.ready) return;
+      turn(CLICK_SPIN);
+      clearTimeout(popTimer);
+      petalScale(CLICK_SCALE, 50);
+      popTimer = setTimeout(() => petalScale(hovering ? HOVER_SCALE : 1, 50), 260);
+    });
+
+    // Magnet: nur mit Maus, gedrosselt auf einen Frame
+    if (!matchMedia('(pointer: fine)').matches) return;
+    let raf = 0, px = 0, py = 0;
+    const update = () => {
+      raf = 0;
+      const r = host.getBoundingClientRect();
+      if (!r.width || !item.ready) return;
+      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+      const reach = r.width * MAGNET_RADIUS, dist = Math.hypot(dx, dy);
+      if (dist > reach || !dist) { star.style.translate = ''; return; }
+      // Zug wächst mit der Nähe und läuft am Rand der Reichweite weich aus (0 → max → 0)
+      const pull = MAGNET * Math.sin(Math.PI * dist / reach);
+      // px in SVG-Transforms = Logo-Einheiten (viewBox), unabhängig von der Darstellungsgröße
+      star.style.translate = (dx / dist * pull).toFixed(1) + 'px ' + (dy / dist * pull).toFixed(1) + 'px';
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      px = e.clientX; py = e.clientY;
+      if (!raf) raf = requestAnimationFrame(update);
+    }, { passive: true });
   };
 
   const initLogos = () => {
@@ -148,6 +228,7 @@ span[data-load]{display:inline-block}
         timer: 0
       };
       logos.push(item);
+      initInteraction(item);
 
       // Idle pausieren, wenn das Logo nicht sichtbar ist (spart CPU/Akku)
       if ('IntersectionObserver' in window) {

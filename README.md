@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.0.0/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.1.0/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -33,6 +33,7 @@ https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.0.0/intro/intr
 | `data-logo-bloom` | (leer) = `auto` | `auto`: Bloom einmal, danach Idle Loop · `bloom`: nur Bloom · `idle`: nur Loop (z. B. Footer) · `static`: ohne Bewegung |
 | `data-logo-petal` | `#223306` | Farbe der Blätter. Auf dem dunklen Hintergrund z. B. `#aed649` |
 | `data-logo-star` | `#8f9880` | Farbe des Sterns. Auf dem dunklen Hintergrund z. B. `#d6dcc9` |
+| `data-logo-interactive` | an | Hover, Magnet und Klick (siehe unten). `false` = aus, z. B. für ein Nav-Logo, das verlinkt |
 | `data-text-after` | `700` | ms nach Start des Blooms, ab denen der Text startet |
 | `data-logo-label` | `eConcept Ventures` | Screenreader-Text. Leer lassen (`data-logo-label=""`) = dekorativ (`aria-hidden`) |
 
@@ -58,7 +59,7 @@ Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-s
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.0.0/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.1.0/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.
@@ -72,6 +73,16 @@ Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schrit
 | 700 ms | Logo läuft weiter aus (Windrad, 25° über 2,05 s) | Headline, Span, Subline, Button im Abstand von 120 ms |
 | 2,05 s | Wechsel auf Idle Loop – ohne Sprung, beide Zustände starten/enden in der Ruheposition | – |
 | danach | 7-s-Loop: Atemwelle im Uhrzeigersinn durch die Blätter (104,5 %, 3°), Stern dreht pro Loop 90° | – |
+
+### Interaktion (ab v1.1.0, nach dem Bloom aktiv)
+
+| Auslöser | Wirkung |
+|---|---|
+| Maus in der Nähe (bis 1,6 × Logobreite) | Stern wird leicht zum Cursor gezogen (Magnet) |
+| Hover | Stern dreht mit Feder 90° weiter, Blätter gehen im Uhrzeigersinn leicht auf (106 %) |
+| Klick / Tap | Stern dreht eine ganze Runde, Blätter ploppen kurz auf (114 %) |
+
+Der Stern dreht immer weiter im Uhrzeigersinn. Wegen der 4 Zacken sieht jede Endposition aus wie die Ruheposition. Die Interaktion läuft auf eigenen inneren Gruppen und stört Bloom und Loop nicht. Stärke und Tempo stehen oben im Interaktions-Block von `intro.js` (`HOVER_SPIN`, `HOVER_SCALE`, `CLICK_SCALE`, `MAGNET`, `MAGNET_RADIUS`).
 
 ## 5. Hinweise
 

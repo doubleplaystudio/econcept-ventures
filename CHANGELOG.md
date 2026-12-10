@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.1.0
+
+- Interaktiver Stern: Magnet zum Cursor, Hover = Vierteldrehung mit Feder + Blätter gehen auf, Klick/Tap = ganze Runde + Blätter ploppen
+- Eigene innere Gruppen für die Interaktion (kein Konflikt mit Bloom/Loop), erst nach dem Bloom aktiv
+- `data-logo-interactive="false"` schaltet sie ab
+
 ## v1.0.0
 
 - Logo als Inline-SVG (`data-logo-bloom`): Bloom-Intro einmal, danach nahtloser 7-s-Idle-Loop – beides aus Figma Motion übernommen
