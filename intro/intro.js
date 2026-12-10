@@ -1,0 +1,217 @@
+/*!
+ * eConcept Ventures – Intro
+ * Logo Bloom (einmal) → Idle Loop (7 s) + Text Reveal mit Bounce
+ * Animation 1:1 aus Figma Motion übernommen (Frames „Bloom“ und „Idle Loop 7s“).
+ * Double Play Studio
+ */
+(() => {
+  if (window.EconceptIntro) return;
+
+  const root = document.documentElement;
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Timing ---------- */
+  const TEXT_AFTER_LOGO = 700;  // ms nach Start des Blooms startet der Text (Default, je Logo über data-text-after)
+  const TEXT_START = 150;       // ms Startverzögerung Text ohne Logo
+  const TEXT_STAGGER = 120;     // ms Versatz pro Textelement
+  const TEXT_DURATION = 900;    // ms Animationsdauer Text
+  const BLOOM_FALLBACK = 2400;  // ms, falls animationend nicht feuert
+
+  /* ---------- Easing (aus Figma) ---------- */
+  // Custom Spring, Bounce 0.15 – von Figma als linear() exportiert
+  const SPRING = 'linear(0, 0.0154, 0.0556, 0.1126, 0.1802, 0.2536, 0.3291, 0.4038, 0.4759, 0.5439, 0.6068, 0.6644, 0.7162, 0.7623, 0.803, 0.8385, 0.8691, 0.8953, 0.9175, 0.9361, 0.9515, 0.9643, 0.9746, 0.9829, 0.9894, 0.9945, 0.9984, 1.0013, 1.0033, 1.0047, 1.0056, 1.0061, 1.0063, 1.0062, 1.006, 1.0057, 1.0052, 1.0048, 1.0043, 1.0038, 1.0034, 1.003, 1.0026, 1.0022, 1.0019, 1.0016, 1.0013, 1.0011, 1.0009, 1.0007, 1.0005)';
+  const SPRING_FALLBACK = 'cubic-bezier(.34, 1.2, .64, 1)'; // Browser ohne linear()-Support
+  const OUT_EXPO = 'cubic-bezier(.16, 1, .3, 1)';
+  const OUT_SINE = 'cubic-bezier(.33, 1, .68, 1)';
+  const IN_OUT_SINE = 'cubic-bezier(.37, 0, .63, 1)';
+
+  /* ---------- Logo (Pfade aus Figma, viewBox 1457) ---------- */
+  const PATHS = {
+    p1: 'M840.033 399.443C868.325 358.051 897.548 314.798 913.283 266.739C937.545 192.403 910.803 83.961 814.841 88.3018C738.954 91.7124 698.647 177.055 682.291 240.617C663.146 315.263 668.184 393.087 669.734 469.438C670.044 485.949 658.805 504.707 644.077 485.096C608.421 437.425 582.608 380.917 550.44 330.688C517.187 278.754 481.608 228.292 441.843 181.241C371.228 97.6034 263.018 -19.3652 141.088 3.19134C80.2399 14.4309 31.4836 63.7298 11.0974 121.09C-5.95571 168.839 -3.24272 223.254 18.4612 269.065C40.9403 316.658 81.7902 353.167 125.508 382.545C180.388 419.442 240.849 447.037 302.55 470.524C365.492 494.553 429.441 516.489 494.63 533.93C529.666 543.309 565.013 551.681 600.437 559.742C623.458 565.013 646.868 570.207 670.664 569.742C694.074 569.354 711.049 558.269 728.102 542.767C764.921 509.126 791.509 467.19 820.577 427.116C827.191 417.969 833.676 408.745 840.033 399.443Z',
+    p2: 'M1057.54 840.033C1098.93 868.325 1142.18 897.548 1190.24 913.283C1264.58 937.545 1373.02 910.803 1368.68 814.841C1365.35 738.954 1280 698.647 1216.36 682.291C1141.72 663.146 1063.89 668.184 987.62 669.734C971.109 670.044 952.273 658.805 971.884 644.077C1019.56 608.421 1076.14 582.608 1126.37 550.44C1178.23 517.187 1228.69 481.608 1275.82 441.843C1359.38 371.228 1476.35 263.018 1453.87 141.088C1442.63 80.2399 1393.25 31.4836 1335.89 11.0974C1288.14 -5.95571 1233.73 -3.24272 1187.92 18.4612C1140.32 40.9403 1103.89 81.7902 1074.51 125.508C1037.54 180.388 1009.94 240.849 986.457 302.55C962.428 365.492 940.569 429.441 923.128 494.63C913.749 529.666 905.3 565.013 897.238 600.437C891.967 623.458 886.774 646.868 887.239 670.664C887.704 694.074 898.789 711.049 914.291 728.102C947.855 764.921 989.868 791.509 1029.86 820.577C1039.06 827.191 1048.29 833.676 1057.54 840.033Z',
+    p3: 'M616.947 1057.54C588.732 1098.93 559.431 1142.18 543.774 1190.24C519.434 1264.58 546.254 1373.02 642.139 1368.68C718.103 1365.35 758.41 1280 774.688 1216.36C793.911 1141.72 788.795 1063.89 787.245 987.619C786.935 971.109 798.252 952.273 812.902 971.884C848.559 1019.55 874.371 1076.14 906.539 1126.37C939.793 1178.23 975.449 1228.69 1015.21 1275.82C1085.75 1359.38 1193.96 1476.35 1315.97 1453.87C1376.74 1442.63 1425.5 1393.25 1445.96 1335.89C1462.93 1288.14 1460.22 1233.73 1438.6 1187.92C1416.12 1140.32 1375.19 1103.89 1331.55 1074.51C1276.59 1037.54 1216.13 1009.94 1154.43 986.457C1091.49 962.427 1027.54 940.568 962.427 923.128C927.313 913.748 891.967 905.299 856.543 897.238C833.599 891.967 810.112 886.773 786.392 887.239C762.983 887.704 745.93 898.788 728.955 914.291C692.058 947.854 665.471 989.867 636.48 1029.86C629.814 1039.06 623.303 1048.29 616.947 1057.54Z',
+    p4: 'M399.443 616.947C358.051 588.732 314.798 559.432 266.739 543.774C192.403 519.434 83.961 546.254 88.3018 642.139C91.7124 718.103 177.055 758.41 240.617 774.688C315.263 793.912 393.087 788.796 469.438 787.245C485.949 786.935 504.707 798.252 485.096 812.903C437.425 848.559 380.917 874.371 330.688 906.539C278.754 939.793 228.292 975.449 181.241 1015.21C97.6034 1085.75 -19.3652 1193.96 3.19134 1315.97C14.4309 1376.74 63.7298 1425.5 121.09 1445.96C168.839 1462.94 223.254 1460.22 269.065 1438.6C316.658 1416.12 353.167 1375.19 382.545 1331.55C419.442 1276.59 447.037 1216.13 470.524 1154.43C494.553 1091.49 516.489 1027.54 533.93 962.427C543.309 927.313 551.681 891.967 559.742 856.543C565.013 833.599 570.207 810.112 569.742 786.393C569.354 762.983 558.269 745.93 542.767 728.955C509.126 692.058 467.19 665.471 427.116 636.481C417.969 629.814 408.745 623.303 399.443 616.947Z',
+    star: 'M542.223 621.443L687.639 640.744C696.786 641.907 706.01 639.116 712.909 632.915L822.204 535.17C827.785 530.131 836.544 534.782 835.614 542.224L816.313 687.64C815.073 696.787 817.941 706.011 824.064 712.91L921.887 822.204C926.848 827.785 922.197 836.544 914.756 835.614L769.417 816.313C760.27 815.073 750.968 817.941 744.147 824.065L634.852 921.887C629.194 926.848 620.435 922.197 621.442 914.756L640.743 769.417C641.906 760.271 639.116 750.969 632.915 744.148L535.169 634.853C530.131 629.194 534.782 620.435 542.223 621.443Z'
+  };
+
+  const svgMarkup = (label) =>
+    '<svg class="ecb" viewBox="0 0 1457 1457" xmlns="http://www.w3.org/2000/svg" ' +
+    (label ? 'role="img" aria-label="' + label.replace(/"/g, '&quot;') + '"' : 'aria-hidden="true"') +
+    ' focusable="false"><g class="ecb-logo">' +
+    ['p1', 'p2', 'p3', 'p4'].map(k => '<g class="ecb-petal ecb-' + k + '"><path d="' + PATHS[k] + '"/></g>').join('') +
+    '<g class="ecb-star"><path d="' + PATHS.star + '"/></g></g></svg>';
+
+  /* ---------- CSS ---------- */
+  // Bloom:  Stern ploppt auf, Blätter wachsen im Uhrzeigersinn aus der Mitte, Logo läuft wie ein Windrad aus.
+  // Idle:   Atemwelle im Uhrzeigersinn durch die Blätter, Stern dreht pro Loop 90° (= nahtlos, 4 Zacken).
+  // Beide starten/enden im Ruhezustand → Wechsel Bloom → Idle ohne Sprung.
+  const CSS = `
+.ecb{--ecb-spring:${SPRING_FALLBACK};display:block;width:100%;height:auto;overflow:visible}
+@supports (animation-timing-function: linear(0, 1)){.ecb{--ecb-spring:${SPRING}}}
+.ecb g{transform-box:view-box;transform-origin:50% 50%}
+.ecb-petal path{fill:var(--logo-petal,#223306)}
+.ecb-star path{fill:var(--logo-star,#8f9880)}
+.ecb-p1{--ecb-d:0s}.ecb-p2{--ecb-d:1s}.ecb-p3{--ecb-d:2s}.ecb-p4{--ecb-d:3s}
+
+/* Bloom – 2,05 s */
+.ecb.is-bloom .ecb-logo{animation:ecb-logo-turn 2.05s ${OUT_EXPO} both}
+.ecb.is-bloom .ecb-star{animation:ecb-star-grow .75s var(--ecb-spring) both,ecb-star-twist .85s ${OUT_EXPO} both,ecb-fade .3s ${OUT_SINE} both}
+.ecb.is-bloom .ecb-petal{animation:ecb-petal-grow .95s var(--ecb-spring) both,ecb-petal-twist .95s ${OUT_EXPO} both,ecb-fade .35s ${OUT_SINE} both;animation-delay:calc(.3s + var(--ecb-i) * .13s)}
+.ecb-p1{--ecb-i:0}.ecb-p2{--ecb-i:1}.ecb-p3{--ecb-i:2}.ecb-p4{--ecb-i:3}
+@keyframes ecb-logo-turn{from{rotate:-25deg}to{rotate:0deg}}
+@keyframes ecb-star-grow{from{scale:.4}to{scale:1}}
+@keyframes ecb-star-twist{from{rotate:-45deg}to{rotate:0deg}}
+@keyframes ecb-petal-grow{from{scale:.2}to{scale:1}}
+@keyframes ecb-petal-twist{from{rotate:-15deg}to{rotate:0deg}}
+@keyframes ecb-fade{from{opacity:0}to{opacity:1}}
+
+/* Idle – 7 s Loop */
+.ecb.is-idle .ecb-petal{animation:ecb-breathe 7s linear var(--ecb-d) infinite}
+.ecb.is-idle .ecb-star{animation:ecb-star-turn 7s ${IN_OUT_SINE} infinite,ecb-star-breathe 7s linear infinite}
+.ecb.is-paused *{animation-play-state:paused!important}
+@keyframes ecb-breathe{
+  0%,5.714%{scale:1;rotate:0deg;animation-timing-function:${IN_OUT_SINE}}
+  24.286%{scale:1.045;rotate:3deg;animation-timing-function:${IN_OUT_SINE}}
+  42.857%,100%{scale:1;rotate:0deg}
+}
+@keyframes ecb-star-turn{from{rotate:0deg}to{rotate:90deg}}
+@keyframes ecb-star-breathe{
+  0%{scale:1;animation-timing-function:${IN_OUT_SINE}}
+  50%{scale:.92;animation-timing-function:${IN_OUT_SINE}}
+  100%{scale:1}
+}
+
+/* Text Reveal – Bounce */
+html.ec-js [data-load]:not(.is-done){transition:opacity .5s ease-out,transform .9s cubic-bezier(.34,1.45,.64,1);transition-delay:var(--ld-delay,0ms)}
+html.ec-js:not(.ec-fallback) [data-load]:not(.is-in){opacity:0;transform:translate3d(0,2rem,0)}
+span[data-load]{display:inline-block}
+`;
+
+  const injectCSS = () => {
+    if (document.getElementById('ec-intro-css')) return;
+    const s = document.createElement('style');
+    s.id = 'ec-intro-css';
+    s.textContent = CSS;
+    document.head.appendChild(s);
+  };
+
+  const fontsReady = () => Promise.race([
+    document.fonts ? document.fonts.ready : Promise.resolve(),
+    new Promise(r => setTimeout(r, 1000))
+  ]);
+
+  /* ---------- Logo ---------- */
+  const logos = [];
+
+  const playLogo = (item) => {
+    const { svg, mode } = item;
+    clearTimeout(item.timer);
+    svg.classList.remove('is-bloom', 'is-idle');
+    if (REDUCED || mode === 'static') return 0;
+    if (mode === 'idle') { svg.classList.add('is-idle'); return 0; }
+
+    void svg.getBoundingClientRect(); // Neustart erzwingen (Replay)
+    svg.classList.add('is-bloom');
+
+    const toIdle = () => {
+      if (!svg.classList.contains('is-bloom')) return;
+      svg.classList.remove('is-bloom');
+      if (mode !== 'bloom') svg.classList.add('is-idle');
+      item.host.dispatchEvent(new CustomEvent('logo-bloom:done', { bubbles: true }));
+    };
+    const turn = svg.querySelector('.ecb-logo');
+    const onEnd = (e) => {
+      if (e.target !== turn || e.animationName !== 'ecb-logo-turn') return;
+      turn.removeEventListener('animationend', onEnd);
+      toIdle();
+    };
+    turn.addEventListener('animationend', onEnd);
+    item.timer = setTimeout(toIdle, BLOOM_FALLBACK);
+
+    const after = parseFloat(item.host.getAttribute('data-text-after'));
+    return isNaN(after) ? TEXT_AFTER_LOGO : after;
+  };
+
+  const initLogos = () => {
+    document.querySelectorAll('[data-logo-bloom]').forEach(host => {
+      if (host.__ecb) return;
+      host.__ecb = true;
+      host.innerHTML = svgMarkup(host.getAttribute('data-logo-label') ?? 'eConcept Ventures');
+      // Farben optional per Attribut (sonst CSS-Variablen --logo-petal / --logo-star bzw. Default)
+      const petal = host.getAttribute('data-logo-petal'), star = host.getAttribute('data-logo-star');
+      if (petal) host.style.setProperty('--logo-petal', petal);
+      if (star) host.style.setProperty('--logo-star', star);
+      const item = {
+        host,
+        svg: host.querySelector('svg'),
+        mode: (host.getAttribute('data-logo-bloom') || 'auto').toLowerCase(), // auto | bloom | idle | static
+        timer: 0
+      };
+      logos.push(item);
+
+      // Idle pausieren, wenn das Logo nicht sichtbar ist (spart CPU/Akku)
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => item.svg.classList.toggle('is-paused', !e.isIntersecting))
+          .observe(host);
+      }
+    });
+  };
+
+  /* ---------- Text Reveal ---------- */
+  const textEls = () => [...document.querySelectorAll('[data-load]')]
+    .map((el, i) => ({ el, o: parseFloat(el.getAttribute('data-load')) || i + 1 }))
+    .sort((a, b) => a.o - b.o)
+    .map(x => x.el);
+
+  const revealText = (base) => {
+    textEls().forEach((el, i) => {
+      const d = base + i * TEXT_STAGGER;
+      el.style.setProperty('--ld-delay', d + 'ms');
+      el.classList.add('is-in');
+      setTimeout(() => el.classList.add('is-done'), d + TEXT_DURATION + 100);
+    });
+  };
+
+  // Inline-Elemente (z. B. <span> in der H1) laufen als inline-block. Ein <br> am Anfang oder Ende
+  // würde dann eine Leerzeile *im* Block erzeugen – deshalb Umbrüche vor/hinter das Element ziehen.
+  const hoistBreaks = () => document.querySelectorAll('span[data-load]').forEach(el => {
+    const edge = n => n && (n.nodeName === 'BR' || (n.nodeType === 3 && !n.textContent.trim()));
+    while (edge(el.firstChild)) el.parentNode.insertBefore(el.firstChild, el);
+    while (edge(el.lastChild)) el.parentNode.insertBefore(el.lastChild, el.nextSibling);
+  });
+
+  const resetText = () => textEls().forEach(el => {
+    el.style.transition = 'none';
+    el.classList.remove('is-in', 'is-done');
+    void el.offsetWidth;
+    el.style.transition = '';
+  });
+
+  /* ---------- Ablauf ---------- */
+  const run = async () => {
+    // Logo startet sofort, der Text wartet auf Fonts und auf den Bloom
+    const t0 = performance.now();
+    const textAfter = logos.reduce((m, l) => Math.max(m, playLogo(l)), 0);
+    if (!root.classList.contains('ec-js')) return; // reduced motion / kein Head-Snippet
+    await fontsReady();
+    const waited = performance.now() - t0;
+    const base = textAfter ? Math.max(0, textAfter - waited) : TEXT_START;
+    requestAnimationFrame(() => revealText(base));
+  };
+
+  const start = () => {
+    injectCSS();
+    hoistBreaks();
+    initLogos();
+    run();
+  };
+
+  window.EconceptIntro = {
+    replay() { resetText(); run(); },
+    refresh() { initLogos(); }
+  };
+
+  document.readyState === 'loading'
+    ? document.addEventListener('DOMContentLoaded', start, { once: true })
+    : start();
+})();

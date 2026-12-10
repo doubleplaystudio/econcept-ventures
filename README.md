@@ -1,0 +1,88 @@
+# eConcept Ventures – Intro
+
+Webflow Custom Code für die eConcept-Ventures-Website. Aktuell: Logo-Animation (Bloom → Idle Loop) und Text-Reveal mit Bounce auf der Coming-Soon-Seite.
+
+```
+intro/intro.js        Modul: Logo als Inline-SVG, Bloom + Idle Loop, Text-Reveal
+example/index.html    lokale Testseite (Replay-Button unten rechts)
+```
+
+Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept“, Frames „eConcept Logo – Bloom (Motion)“ und „eConcept Logo – Idle Loop 7s (Motion)“). Kein Lottie, kein GSAP, keine Library: das Logo besteht aus 5 Pfaden, die sich nur über `scale`, `rotate` und `opacity` bewegen (CSS, GPU).
+
+## 1. Dateien hosten
+
+Per jsDelivr über ein Release-Tag:
+
+```
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.0.0/intro/intro.js
+```
+
+## 2. Struktur im Webflow-Designer
+
+| Element | Attribut | Hinweis |
+|---|---|---|
+| Logo-Container (leerer Div) | `data-logo-bloom` | Größe über die Breite in Webflow steuern (z. B. `6rem`). Das Script füllt den Div mit dem SVG. |
+| Headline | `data-load` | blendet mit Bounce von unten ein |
+| `<span>` in der Headline (z. B. „etwas Großes.“) | `data-load` | eigener Schritt nach der Headline. Ein `<br>` am Anfang des Spans ist ok, das Script zieht ihn davor. |
+| Subline, Button, … | `data-load` | Reihenfolge = DOM-Reihenfolge, gestaffelt. `data-load="3"` überschreibt die Position. |
+
+### Optionen am Logo-Container
+
+| Attribut | Default | Wirkung |
+|---|---|---|
+| `data-logo-bloom` | (leer) = `auto` | `auto`: Bloom einmal, danach Idle Loop · `bloom`: nur Bloom · `idle`: nur Loop (z. B. Footer) · `static`: ohne Bewegung |
+| `data-logo-petal` | `#223306` | Farbe der Blätter. Auf dem dunklen Hintergrund z. B. `#aed649` |
+| `data-logo-star` | `#8f9880` | Farbe des Sterns. Auf dem dunklen Hintergrund z. B. `#d6dcc9` |
+| `data-text-after` | `700` | ms nach Start des Blooms, ab denen der Text startet |
+| `data-logo-label` | `eConcept Ventures` | Screenreader-Text. Leer lassen (`data-logo-label=""`) = dekorativ (`aria-hidden`) |
+
+Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-star` (Custom Properties in Webflow).
+
+## 3. Custom Code
+
+**Page Settings → Inside `<head>`** (verhindert Aufblitzen des Textes; nach 4 s wird er auf jeden Fall sichtbar, auch wenn das Script mal nicht lädt):
+
+```html
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('ec-js');
+    setTimeout(function () { document.documentElement.classList.add('ec-fallback'); }, 4000);
+  }
+</script>
+<style>
+  html.ec-js:not(.ec-fallback) [data-load]:not(.is-in){opacity:0}
+  [data-logo-bloom]{aspect-ratio:1/1}
+</style>
+```
+
+**Page Settings → Before `</body>`:**
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.0.0/intro/intro.js"></script>
+```
+
+Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.
+
+## 4. Ablauf
+
+| Zeit | Logo | Text |
+|---|---|---|
+| 0 ms | Stern ploppt auf (Scale 0.4 → 1, Spring), dreht 45° ein | – |
+| 300 ms | Blätter wachsen im Uhrzeigersinn aus der Mitte (je 130 ms versetzt, 0.95 s, Spring Bounce 0.15) | – |
+| 700 ms | Logo läuft weiter aus (Windrad, 25° über 2,05 s) | Headline, Span, Subline, Button im Abstand von 120 ms |
+| 2,05 s | Wechsel auf Idle Loop – ohne Sprung, beide Zustände starten/enden in der Ruheposition | – |
+| danach | 7-s-Loop: Atemwelle im Uhrzeigersinn durch die Blätter (104,5 %, 3°), Stern dreht pro Loop 90° | – |
+
+## 5. Hinweise
+
+- **Designer-Vorschau:** Custom Code läuft im Designer nicht. Testen auf Staging (`*.webflow.io`).
+- **`prefers-reduced-motion`:** Logo steht still, Text ist sofort sichtbar.
+- **Performance:** Der Loop pausiert, sobald das Logo aus dem Bild gescrollt ist.
+- **Ältere Browser:** Die Spring-Kurve nutzt `linear()`-Easing (alle aktuellen Browser, Safari ab 17.2). Ohne Support greift eine `cubic-bezier`-Kurve, dann fehlt nur das leichte Überschwingen.
+- **Replay / Page-Transitions:** `EconceptIntro.replay()` spielt Bloom und Text erneut ab, `EconceptIntro.refresh()` initialisiert neu eingefügte Logos.
+- **Event:** Nach dem Bloom feuert `logo-bloom:done` am Logo-Container (bubbelt).
+- **Animation ändern:** In Figma anpassen, dann Keyframes/Easing im CSS-Block von `intro.js` nachziehen (Figma liefert die Werte über die Motion-Inspect-Daten).
+
+## Releases
+
+Jede Änderung bekommt ein neues Tag (`vX.Y.Z`) und einen Eintrag in `CHANGELOG.md`. In Webflow danach die Versionsnummer in der Script-URL anheben. jsDelivr cached Tags dauerhaft, deshalb nie ein bestehendes Tag überschreiben.
