@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.1.1/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.2.0/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -24,6 +24,7 @@ https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.1.1/intro/intr
 | Logo-Container (leerer Div) | `data-logo-bloom` | Größe über die Breite in Webflow steuern (z. B. `6rem`). Das Script füllt den Div mit dem SVG. |
 | Headline | `data-load` | blendet mit Bounce von unten ein |
 | `<span>` in der Headline (z. B. „etwas Großes.“) | `data-load` | eigener Schritt nach der Headline. Ein `<br>` am Anfang des Spans ist ok, das Script zieht ihn davor. |
+| Nav-Logo, Footer-Text, Footer-Links | `data-load-ui` | blendet ruhig ein, ohne Bounce. Obere Bildschirmhälfte gleitet von oben (zusammen mit dem Logo-Start), untere von unten (nach dem letzten Textelement). Mehrere Elemente je Seite laufen gestaffelt. `data-load-ui="top"` / `"bottom"` erzwingt die Richtung. |
 | Subline, Button, … | `data-load` | Reihenfolge = DOM-Reihenfolge, gestaffelt. `data-load="3"` überschreibt die Position. |
 
 ### Optionen am Logo-Container
@@ -51,7 +52,7 @@ Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-s
   }
 </script>
 <style>
-  html.ec-js:not(.ec-fallback) [data-load]:not(.is-in){opacity:0}
+  html.ec-js:not(.ec-fallback) :is([data-load],[data-load-ui]):not(.is-in){opacity:0}
   [data-logo-bloom]{aspect-ratio:1/1}
 </style>
 ```
@@ -59,7 +60,7 @@ Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-s
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.1.1/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.2.0/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.
@@ -71,7 +72,9 @@ Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schrit
 | 0 ms | Stern ploppt auf (Scale 0.4 → 1, Spring), dreht 45° ein | – |
 | 300 ms | Blätter wachsen im Uhrzeigersinn aus der Mitte (je 130 ms versetzt, 0.95 s, Spring Bounce 0.15) | – |
 | 700 ms | Logo läuft weiter aus (Windrad, 25° über 2,05 s) | Headline, Span, Subline, Button im Abstand von 120 ms |
+| 250 ms | – | Nav (`data-load-ui`) gleitet von oben ein |
 | 2,05 s | Wechsel auf Idle Loop – ohne Sprung, beide Zustände starten/enden in der Ruheposition | – |
+| ~1,4 s | – | Footer (`data-load-ui`) gleitet von unten ein, gestaffelt |
 | danach | 7-s-Loop: Atemwelle im Uhrzeigersinn durch die Blätter (104,5 %, 3°), Stern dreht pro Loop 90° | – |
 
 ### Interaktion (ab v1.1.0, nach dem Bloom aktiv)

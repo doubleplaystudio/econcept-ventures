@@ -97,6 +97,11 @@ svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){ov
 html.ec-js [data-load]:not(.is-done){transition:opacity .5s ease-out,transform .9s cubic-bezier(.34,1.45,.64,1);transition-delay:var(--ld-delay,0ms)}
 html.ec-js:not(.ec-fallback) [data-load]:not(.is-in){opacity:0;transform:translate3d(0,2rem,0)}
 span[data-load]{display:inline-block}
+
+/* UI Reveal – Nav, Footer: ruhig, ohne Bounce */
+html.ec-js [data-load-ui]:not(.is-done){transition:opacity .8s ${OUT_SINE},translate 1.1s ${OUT_EXPO};transition-delay:var(--ld-delay,0ms)}
+html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 var(--ui-from,-.75rem)}
+[data-load-ui="bottom"]{--ui-from:.75rem}
 `;
 
   const injectCSS = () => {
@@ -245,14 +250,41 @@ span[data-load]{display:inline-block}
     .sort((a, b) => a.o - b.o)
     .map(x => x.el);
 
-  const revealText = (base) => {
-    textEls().forEach((el, i) => {
-      const d = base + i * TEXT_STAGGER;
-      el.style.setProperty('--ld-delay', d + 'ms');
-      el.classList.add('is-in');
-      setTimeout(() => el.classList.add('is-done'), d + TEXT_DURATION + 100);
-    });
+  const show = (el, d, dur) => {
+    el.style.setProperty('--ld-delay', d + 'ms');
+    el.classList.add('is-in');
+    setTimeout(() => el.classList.add('is-done'), d + dur + 100);
   };
+
+  // gibt den Startzeitpunkt des letzten Textelements zurück
+  const revealText = (base) => {
+    const els = textEls();
+    els.forEach((el, i) => show(el, base + i * TEXT_STAGGER, TEXT_DURATION));
+    return base + Math.max(0, els.length - 1) * TEXT_STAGGER;
+  };
+
+  /* ---------- UI Reveal (Nav, Footer) ----------
+     data-load-ui         Richtung automatisch: obere Bildschirmhälfte von oben, untere von unten
+     data-load-ui="top"   / "bottom" erzwingt die Richtung
+     Oben läuft mit dem Logo-Start, unten nach dem letzten Textelement. Mehrere Elemente je Seite
+     laufen in DOM-Reihenfolge gestaffelt (z. B. Footer-Text links, Links rechts). */
+  const UI_TOP_AT = 250;      // ms nach Start
+  const UI_AFTER_TEXT = 300;  // ms nach dem Start des letzten Textelements
+  const UI_STAGGER = 90;
+  const UI_DURATION = 1100;
+
+  const uiDir = (el) => {
+    const v = el.getAttribute('data-load-ui');
+    if (v === 'top' || v === 'bottom') return v;
+    const r = el.getBoundingClientRect();
+    return r.top + r.height / 2 > innerHeight / 2 ? 'bottom' : 'top';
+  };
+  const uiEls = (dir) => [...document.querySelectorAll('[data-load-ui]')].filter(el => el.__ecDir === dir);
+  const prepareUI = () => document.querySelectorAll('[data-load-ui]').forEach(el => {
+    el.__ecDir = uiDir(el);
+    if (el.__ecDir === 'bottom') el.style.setProperty('--ui-from', '.75rem');
+  });
+  const revealUI = (dir, base) => uiEls(dir).forEach((el, i) => show(el, base + i * UI_STAGGER, UI_DURATION));
 
   // Inline-Elemente (z. B. <span> in der H1) laufen als inline-block. Ein <br> am Anfang oder Ende
   // würde dann eine Leerzeile *im* Block erzeugen – deshalb Umbrüche vor/hinter das Element ziehen.
@@ -262,12 +294,14 @@ span[data-load]{display:inline-block}
     while (edge(el.lastChild)) el.parentNode.insertBefore(el.lastChild, el.nextSibling);
   });
 
-  const resetText = () => textEls().forEach(el => {
-    el.style.transition = 'none';
-    el.classList.remove('is-in', 'is-done');
-    void el.offsetWidth;
-    el.style.transition = '';
-  });
+  // Ausgangszustand ohne Transition setzen (sonst läuft der Weg nach unten/oben schon unsichtbar ab
+  // und das Einblenden wird kürzer, als es sein soll)
+  const resetText = () => {
+    const els = document.querySelectorAll('[data-load],[data-load-ui]');
+    els.forEach(el => { el.style.transition = 'none'; el.classList.remove('is-in', 'is-done'); });
+    void document.body.offsetWidth;
+    els.forEach(el => { el.style.transition = ''; });
+  };
 
   /* ---------- Ablauf ---------- */
   const run = async () => {
@@ -278,12 +312,18 @@ span[data-load]{display:inline-block}
     await fontsReady();
     const waited = performance.now() - t0;
     const base = textAfter ? Math.max(0, textAfter - waited) : TEXT_START;
-    requestAnimationFrame(() => revealText(base));
+    requestAnimationFrame(() => {
+      revealUI('top', Math.max(0, UI_TOP_AT - waited));
+      const lastText = revealText(base);
+      revealUI('bottom', lastText + UI_AFTER_TEXT);
+    });
   };
 
   const start = () => {
-    injectCSS();
+    prepareUI();
     hoistBreaks();
+    injectCSS();
+    resetText(); // Ausgangszustand sofort, ohne Transition
     initLogos();
     run();
   };

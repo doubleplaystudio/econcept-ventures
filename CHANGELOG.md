@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.2.0
+
+- Neu: `data-load-ui` für Nav und Footer – ruhiges Einblenden ohne Bounce, Richtung automatisch (oben/unten), Footer nach dem Text
+- Head-Snippet erweitert um `[data-load-ui]` (bitte in Webflow aktualisieren)
+- Fix: Ausgangszustand wird ohne Transition gesetzt, damit der volle Einblend-Weg sichtbar ist
+
 ## v1.1.1
 
 - Fix: Logo wurde beschnitten (Webflow-Normalize `svg:not(:root){overflow:hidden}`), jetzt `overflow: visible` mit Vorrang

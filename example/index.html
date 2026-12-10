@@ -13,7 +13,7 @@
     }
   </script>
   <style>
-    html.ec-js:not(.ec-fallback) [data-load]:not(.is-in){opacity:0}
+    html.ec-js:not(.ec-fallback) :is([data-load],[data-load-ui]):not(.is-in){opacity:0}
     [data-logo-bloom]{aspect-ratio:1/1}
   </style>
 
@@ -27,10 +27,13 @@
     .is-cursive{font-family:Georgia,serif;font-style:italic;color:#aed649}
     p{color:#d6dcc9;max-width:30rem;line-height:1.5;margin:0 0 2.5rem}
     button{background:#1f2c0c;color:#fff;border:0;border-radius:.5rem;padding:.8rem 1rem}
-    .replay{position:fixed;right:1rem;bottom:1rem;background:#fff;color:#141f04}
+    .nav{position:fixed;top:1.5rem;left:4vw;font-weight:600}
+    .foot{position:fixed;bottom:1.5rem;left:4vw;right:4vw;display:flex;justify-content:space-between;font-size:.75rem;color:#d6dcc9}
+    .replay{bottom:4rem;position:fixed;right:1rem;bottom:1rem;background:#fff;color:#141f04}
   </style>
 </head>
 <body>
+  <div class="nav" data-load-ui>eConcept Ventures</div>
   <section class="hero">
     <div class="stack">
       <div class="logo" data-logo-bloom data-logo-petal="#aed649" data-logo-star="#d6dcc9"></div>
@@ -39,6 +42,7 @@
       <div data-load><button>startup@econcept.ventures</button></div>
     </div>
   </section>
+  <div class="foot"><div data-load-ui>© 2026 eConcept Ventures</div><div data-load-ui>Impressum · Datenschutz</div></div>
   <button class="replay" onclick="EconceptIntro.replay()">Replay</button>
 
   <!-- = Before </body> (in Webflow: jsDelivr-URL statt lokalem Pfad) -->
