@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.1.1
+
+- Fix: Logo wurde beschnitten (Webflow-Normalize `svg:not(:root){overflow:hidden}`), jetzt `overflow: visible` mit Vorrang
+
 ## v1.1.0
 
 - Interaktiver Stern: Magnet zum Cursor, Hover = Vierteldrehung mit Feder + Blätter gehen auf, Klick/Tap = ganze Runde + Blätter ploppen

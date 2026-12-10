@@ -53,6 +53,7 @@
   const CSS = `
 .ecb{--ecb-spring:${SPRING_FALLBACK};display:block;width:100%;height:auto;overflow:visible}
 @supports (animation-timing-function: linear(0, 1)){.ecb{--ecb-spring:${SPRING}}}
+svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){overflow:hidden} → würde Bloom, Loop und Hover beschneiden */
 .ecb g{transform-box:view-box;transform-origin:50% 50%}
 .ecb-petal path{fill:var(--logo-petal,#223306)}
 .ecb-star path{fill:var(--logo-star,#8f9880)}
