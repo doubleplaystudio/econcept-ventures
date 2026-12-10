@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.1
+
+- Copy Email: Hover/Focus in `#42590e` (Mitte zwischen Default und Active), anpassbar über `--copy-hover`
+
 ## v1.3.0
 
 - Stern im Loop dreht jetzt gleichmäßig ohne Stopp an der Nahtstelle (vorher Ease-In-Out je Runde → wirkte wie ein Reset); sanfter Anlauf nach dem Bloom

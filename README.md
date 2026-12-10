@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.3.0/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.3.1/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -60,7 +60,7 @@ Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-s
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.3.0/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.3.1/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.
@@ -89,7 +89,7 @@ Der Stern dreht immer weiter im Uhrzeigersinn. Wegen der 4 Zacken sieht jede End
 
 ## 5. Hinweise
 
-- **Copy Email (Baseline):** Der Copied-Zustand ist hier eConcept-Grün `#628508` statt Baseline-Blau. Andere Farbe: CSS-Variable `--copy-active` auf dem Button setzen.
+- **Copy Email (Baseline):** Der Copied-Zustand ist hier eConcept-Grün `#628508` statt Baseline-Blau. Hover/Focus liegt dazwischen (`#42590e`). Andere Farben: CSS-Variablen `--copy-active` / `--copy-hover` auf dem Button setzen.
 
 - **Designer-Vorschau:** Custom Code läuft im Designer nicht. Testen auf Staging (`*.webflow.io`).
 - **`prefers-reduced-motion`:** Logo steht still, Text ist sofort sichtbar.

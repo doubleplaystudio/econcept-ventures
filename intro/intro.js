@@ -103,6 +103,9 @@ span[data-load]{display:inline-block}
 
 /* Copy Email (Baseline) – Copied-Zustand in eConcept-Grün statt Baseline-Blau */
 .copy-email-button[data-copy-button="copied"] .copy-email-icon__wrap{background:var(--copy-active,#628508)!important}
+/* Hover/Focus: Mitte zwischen Default (≈ #222c13 auf dem Hintergrund) und Active #628508 */
+@media (hover: hover){.copy-email-wrapper .copy-email-button:hover .copy-email-icon__wrap{background:var(--copy-hover,#42590e)}}
+.copy-email-wrapper .copy-email-button:focus .copy-email-icon__wrap{background:var(--copy-hover,#42590e)}
 
 /* UI Reveal – Nav, Footer: ruhig, ohne Bounce */
 html.ec-js [data-load-ui]:not(.is-done){transition:opacity .8s ${OUT_SINE},translate 1.1s ${OUT_EXPO};transition-delay:var(--ld-delay,0ms)}
