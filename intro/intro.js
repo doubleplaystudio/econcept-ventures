@@ -57,13 +57,15 @@ svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){ov
 .ecb g{transform-box:view-box;transform-origin:50% 50%}
 .ecb-petal path{fill:var(--logo-petal,#223306)}
 .ecb-star path{fill:var(--logo-star,#8f9880)}
-.ecb-p1{--ecb-d:0s}.ecb-p2{--ecb-d:1s}.ecb-p3{--ecb-d:2s}.ecb-p4{--ecb-d:3s}
+.ecb-p1{--ecb-d:0s}.ecb-p2{--ecb-d:1.75s}.ecb-p3{--ecb-d:3.5s}.ecb-p4{--ecb-d:5.25s}
 
 /* Interaktion – Stern + Blätter (innere Gruppen) */
 .ecb{--ecb-pop:${POP_FALLBACK}}
 @supports (animation-timing-function: linear(0, 1)){.ecb{--ecb-pop:${POP}}}
 .ecb-fx{transition:scale .8s var(--ecb-pop),rotate 1.2s var(--ecb-pop),translate .9s ${OUT_EXPO}}
-[data-logo-bloom].is-interactive{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* Nur die sichtbaren Formen reagieren, nicht das umgebende Quadrat (Klicks gehen dort durch) */
+[data-logo-bloom].is-interactive{pointer-events:none;-webkit-tap-highlight-color:transparent}
+[data-logo-bloom].is-interactive .ecb path{pointer-events:visiblePainted;cursor:pointer;touch-action:manipulation}
 
 /* Bloom – 2,05 s */
 .ecb.is-bloom .ecb-logo{animation:ecb-logo-turn 2.05s ${OUT_EXPO} both}
@@ -84,10 +86,13 @@ svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){ov
    gleichmäßig von 0 auf exakt 90°/7 s, danach läuft die Drehung linear weiter. Kein Stopp, kein Sprung. */
 .ecb.is-idle .ecb-star{animation:ecb-star-turn 14s cubic-bezier(.333,0,.667,.333),ecb-star-turn 7s linear 14s infinite,ecb-star-breathe 7s linear infinite}
 .ecb.is-paused *{animation-play-state:paused!important}
+/* Blätter: durchgehende Welle ohne Pause. Jedes Blatt atmet über die vollen 7 s (Sinus: Ruhe → 104,5 % / 3° → Ruhe),
+   um je 1,75 s versetzt – so ist immer ein Blatt in Bewegung, die Welle läuft endlos im Uhrzeigersinn ohne Neustart.
+   Positive Delays: vor ihrem Einsatz stehen die Blätter in Ruhe → nahtloser Übergang vom Bloom. */
 @keyframes ecb-breathe{
-  0%,5.714%{scale:1;rotate:0deg;animation-timing-function:${IN_OUT_SINE}}
-  24.286%{scale:1.045;rotate:3deg;animation-timing-function:${IN_OUT_SINE}}
-  42.857%,100%{scale:1;rotate:0deg}
+  0%{scale:1;rotate:0deg;animation-timing-function:${IN_OUT_SINE}}
+  50%{scale:1.045;rotate:3deg;animation-timing-function:${IN_OUT_SINE}}
+  100%{scale:1;rotate:0deg}
 }
 @keyframes ecb-star-turn{from{rotate:0deg}to{rotate:90deg}}
 @keyframes ecb-star-breathe{
@@ -169,7 +174,7 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
   const HOVER_SPIN = 90, CLICK_SPIN = 360;
   const HOVER_SCALE = 1.06, CLICK_SCALE = 1.14;
   const MAGNET = 70;          // max. Versatz des Sterns in Logo-Einheiten (viewBox 1457 → ca. 5 % der Logobreite)
-  const MAGNET_RADIUS = 1.6;  // Reichweite als Vielfaches der Logobreite
+  const MAGNET_RADIUS = 2.5;  // Reichweite als Vielfaches der Sternbreite (min. 120 px)
 
   const initInteraction = (item) => {
     const { host, svg } = item;
@@ -186,13 +191,16 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
       p.style.scale = s === 1 ? '' : String(s);
     });
 
-    host.addEventListener('pointerenter', (e) => {
+    // Hover nur auf dem Stern selbst – nicht auf der ganzen Logofläche, sonst löst jede
+    // Mausbewegung über das (große) Logo eine Drehung aus
+    const starShape = star.querySelector('path');
+    starShape.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse' || !item.ready) return;
       hovering = true;
       turn(HOVER_SPIN);
       petalScale(HOVER_SCALE, 60);
     });
-    host.addEventListener('pointerleave', (e) => {
+    starShape.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'mouse') return;
       hovering = false;
       petalScale(1, 60);
@@ -213,7 +221,8 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
       const r = host.getBoundingClientRect();
       if (!r.width || !item.ready) return;
       const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
-      const reach = r.width * MAGNET_RADIUS, dist = Math.hypot(dx, dy);
+      // Reichweite am Stern gemessen (Stern ≈ 27 % der Logobreite), nicht am ganzen Logo
+      const reach = Math.max(r.width * 0.27 * MAGNET_RADIUS, 120), dist = Math.hypot(dx, dy);
       if (dist > reach || !dist) { star.style.translate = ''; return; }
       // Zug wächst mit der Nähe und läuft am Rand der Reichweite weich aus (0 → max → 0)
       const pull = MAGNET * Math.sin(Math.PI * dist / reach);

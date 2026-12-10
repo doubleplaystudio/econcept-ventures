@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.4.0
+
+- Loop ohne Neustart: Blätter-Welle läuft durchgehend (jedes Blatt atmet über 7 s, 1,75 s versetzt) statt Welle + 1 s Pause
+- Hover nur noch auf dem Stern (vorher ganze Logofläche → bei großem Logo löste jede Mausbewegung eine Drehung aus)
+- Magnet-Reichweite am Stern gemessen statt am ganzen Logo
+- Leere Ecken des Logo-Quadrats sind klick-durchlässig
+
 ## v1.3.1
 
 - Copy Email: Hover/Focus in `#42590e` (Mitte zwischen Default und Active), anpassbar über `--copy-hover`
