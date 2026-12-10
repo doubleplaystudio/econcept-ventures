@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.3.0
+
+- Stern im Loop dreht jetzt gleichmäßig ohne Stopp an der Nahtstelle (vorher Ease-In-Out je Runde → wirkte wie ein Reset); sanfter Anlauf nach dem Bloom
+- Copy Email: Copied-Zustand in `#628508` (überschreibt Baseline-Blau), anpassbar über `--copy-active`
+
 ## v1.2.0
 
 - Neu: `data-load-ui` für Nav und Footer – ruhiges Einblenden ohne Bounce, Richtung automatisch (oben/unten), Footer nach dem Text

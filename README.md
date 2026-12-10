@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.2.0/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.3.0/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -60,7 +60,7 @@ Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-s
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.2.0/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.3.0/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.
@@ -75,7 +75,7 @@ Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schrit
 | 250 ms | – | Nav (`data-load-ui`) gleitet von oben ein |
 | 2,05 s | Wechsel auf Idle Loop – ohne Sprung, beide Zustände starten/enden in der Ruheposition | – |
 | ~1,4 s | – | Footer (`data-load-ui`) gleitet von unten ein, gestaffelt |
-| danach | 7-s-Loop: Atemwelle im Uhrzeigersinn durch die Blätter (104,5 %, 3°), Stern dreht pro Loop 90° | – |
+| danach | 7-s-Loop: Atemwelle im Uhrzeigersinn durch die Blätter (104,5 %, 3°), Stern dreht gleichmäßig weiter (90° je 7 s, ohne Stopp; Anlauf nach dem Bloom über 14 s) | – |
 
 ### Interaktion (ab v1.1.0, nach dem Bloom aktiv)
 
@@ -88,6 +88,8 @@ Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schrit
 Der Stern dreht immer weiter im Uhrzeigersinn. Wegen der 4 Zacken sieht jede Endposition aus wie die Ruheposition. Die Interaktion läuft auf eigenen inneren Gruppen und stört Bloom und Loop nicht. Stärke und Tempo stehen oben im Interaktions-Block von `intro.js` (`HOVER_SPIN`, `HOVER_SCALE`, `CLICK_SCALE`, `MAGNET`, `MAGNET_RADIUS`).
 
 ## 5. Hinweise
+
+- **Copy Email (Baseline):** Der Copied-Zustand ist hier eConcept-Grün `#628508` statt Baseline-Blau. Andere Farbe: CSS-Variable `--copy-active` auf dem Button setzen.
 
 - **Designer-Vorschau:** Custom Code läuft im Designer nicht. Testen auf Staging (`*.webflow.io`).
 - **`prefers-reduced-motion`:** Logo steht still, Text ist sofort sichtbar.

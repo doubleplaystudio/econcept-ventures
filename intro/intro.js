@@ -79,7 +79,10 @@ svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){ov
 
 /* Idle – 7 s Loop */
 .ecb.is-idle .ecb-petal{animation:ecb-breathe 7s linear var(--ecb-d) infinite}
-.ecb.is-idle .ecb-star{animation:ecb-star-turn 7s ${IN_OUT_SINE} infinite,ecb-star-breathe 7s linear infinite}
+/* Stern: konstante Drehung ohne Stopp (90° je 7 s, 4 Zacken → nahtlos, Abweichung < 0,1 Einheiten).
+   Anlauf nach dem Bloom: erste Vierteldrehung über 14 s mit quadratischem Ease-In (t²) – das Tempo steigt
+   gleichmäßig von 0 auf exakt 90°/7 s, danach läuft die Drehung linear weiter. Kein Stopp, kein Sprung. */
+.ecb.is-idle .ecb-star{animation:ecb-star-turn 14s cubic-bezier(.333,0,.667,.333),ecb-star-turn 7s linear 14s infinite,ecb-star-breathe 7s linear infinite}
 .ecb.is-paused *{animation-play-state:paused!important}
 @keyframes ecb-breathe{
   0%,5.714%{scale:1;rotate:0deg;animation-timing-function:${IN_OUT_SINE}}
@@ -97,6 +100,9 @@ svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){ov
 html.ec-js [data-load]:not(.is-done){transition:opacity .5s ease-out,transform .9s cubic-bezier(.34,1.45,.64,1);transition-delay:var(--ld-delay,0ms)}
 html.ec-js:not(.ec-fallback) [data-load]:not(.is-in){opacity:0;transform:translate3d(0,2rem,0)}
 span[data-load]{display:inline-block}
+
+/* Copy Email (Baseline) – Copied-Zustand in eConcept-Grün statt Baseline-Blau */
+.copy-email-button[data-copy-button="copied"] .copy-email-icon__wrap{background:var(--copy-active,#628508)!important}
 
 /* UI Reveal – Nav, Footer: ruhig, ohne Bounce */
 html.ec-js [data-load-ui]:not(.is-done){transition:opacity .8s ${OUT_SINE},translate 1.1s ${OUT_EXPO};transition-delay:var(--ld-delay,0ms)}
