@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.4.0/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.5.0/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -40,11 +40,33 @@ https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.4.0/intro/intr
 
 Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-star` (Custom Properties in Webflow).
 
+### Sprache DE / EN (ab v1.5.0)
+
+| Element | Attribut | Hinweis |
+|---|---|---|
+| Blöcke je Sprache (H1, Fließtext, …) | `data-lang="de"` / `data-lang="en"` | Im Designer beide Versionen anlegen; die andere Sprache wird ausgeblendet. Freie Formatierung pro Sprache (Spans, `.logo-o`, Umbrüche). `data-load` auf beiden Versionen lassen. |
+| Einfache Texte ohne Kindelemente (Footer-Links, Button-Texte) | `data-en="Imprint"` bzw. `data-de="…"` | Tauscht nur den Text. Fehlt ein Attribut, gilt der Designer-Text. |
+| Umschalter | `data-lang-option="de"` / `data-lang-option="en"` | Je ein Eintrag; der aktive bekommt die Klasse `is-active` (in Webflow als Combo-Class stylen). Alternativ ein einzelnes Element mit `data-lang-toggle` (wechselt hin und her). |
+| Seitentitel (optional) | `data-title-de` / `data-title-en` am `<html>` | Im Head-Script ergänzen: `document.documentElement.dataset.titleEn = '…'` |
+
+Reihenfolge der Sprachwahl: `?lang=en` in der URL → zuletzt gewählte Sprache → Browsersprache → Deutsch. Crawler sehen immer Deutsch.
+
+**SEO:** Es gibt eine URL. Google indexiert die deutsche Version; die englische ist für Besucher, nicht für die Suche. Für eine indexierte EN-Version (`/en`, hreflang) wäre Webflow Localization nötig – lohnt sich, sobald die richtige Website steht.
+
 ## 3. Custom Code
 
 **Page Settings → Inside `<head>`** (verhindert Aufblitzen des Textes; nach 4 s wird er auf jeden Fall sichtbar, auch wenn das Script mal nicht lädt):
 
 ```html
+<script>
+  /* Sprache vor dem ersten Paint: ?lang= → gespeicherte Wahl → Browsersprache → Deutsch */
+  (function () {
+    var l; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ec-lang'); } catch (e) {}
+    /* Crawler (Google rendert mit en-US) sehen immer Deutsch – sonst würde die Seite auf Englisch indexiert */
+    if (l !== 'de' && l !== 'en') l = /bot|crawl|spider|slurp/i.test(navigator.userAgent) || /^de/i.test(navigator.language || '') ? 'de' : 'en';
+    document.documentElement.lang = l;
+  })();
+</script>
 <script>
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.documentElement.classList.add('ec-js');
@@ -54,13 +76,14 @@ Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-s
 <style>
   html.ec-js:not(.ec-fallback) :is([data-load],[data-load-ui]):not(.is-in){opacity:0}
   [data-logo-bloom]{aspect-ratio:1/1}
+  html[lang^="de"] [data-lang="en"], html[lang^="en"] [data-lang="de"]{display:none!important}
 </style>
 ```
 
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.4.0/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.5.0/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.

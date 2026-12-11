@@ -1,11 +1,20 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-title-de="eConcept Ventures – Hier wächst gerade etwas Großes" data-title-en="eConcept Ventures – Something big is growing here">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>eConcept Ventures – Intro Test</title>
 
   <!-- = Head-Snippet aus README (Page Settings → Inside <head>) -->
+  <script>
+    /* Sprache vor dem ersten Paint: ?lang= → gespeicherte Wahl → Browsersprache → Deutsch */
+    (function () {
+      var l; try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ec-lang'); } catch (e) {}
+      /* Crawler (Google rendert mit en-US) sehen immer Deutsch – sonst würde die Seite auf Englisch indexiert */
+      if (l !== 'de' && l !== 'en') l = /bot|crawl|spider|slurp/i.test(navigator.userAgent) || /^de/i.test(navigator.language || '') ? 'de' : 'en';
+      document.documentElement.lang = l;
+    })();
+  </script>
   <script>
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('ec-js');
@@ -15,6 +24,7 @@
   <style>
     html.ec-js:not(.ec-fallback) :is([data-load],[data-load-ui]):not(.is-in){opacity:0}
     [data-logo-bloom]{aspect-ratio:1/1}
+    html[lang^="de"] [data-lang="en"], html[lang^="en"] [data-lang="de"]{display:none!important}
   </style>
 
   <!-- Nur Testseite: grob die Staging-Optik -->
@@ -29,20 +39,24 @@
     button{background:#1f2c0c;color:#fff;border:0;border-radius:.5rem;padding:.8rem 1rem}
     .nav{position:fixed;top:1.5rem;left:4vw;font-weight:600}
     .foot{position:fixed;bottom:1.5rem;left:4vw;right:4vw;display:flex;justify-content:space-between;font-size:.75rem;color:#d6dcc9}
+    .lang{position:fixed;top:1.5rem;right:4vw}.lang button{background:none;color:#d6dcc9;padding:0;opacity:.5}.lang .is-active{opacity:1}
     .replay{bottom:4rem;position:fixed;right:1rem;bottom:1rem;background:#fff;color:#141f04}
   </style>
 </head>
 <body>
   <div class="nav" data-load-ui>eConcept Ventures</div>
+  <div class="lang" data-load-ui><button data-lang-option="de">DE</button> / <button data-lang-option="en">EN</button></div>
   <section class="hero">
     <div class="stack">
       <div class="logo" data-logo-bloom data-logo-petal="#aed649" data-logo-star="#d6dcc9"></div>
-      <h1 data-load>Hier wächst gerade<span class="is-cursive" data-load> <br>etwas Großes.</span></h1>
-      <div data-load><p>Wir investieren in Gründerinnen und Gründer, die mit ihrer Idee die Welt verbessern wollen.</p></div>
+      <h1 data-load data-lang="de">Hier wächst gerade<span class="is-cursive"> <br>etwas Großes.</span></h1>
+      <h1 data-load data-lang="en">Something big is<span class="is-cursive"> <br>growing here.</span></h1>
+      <div data-load data-lang="de"><p>Wir investieren in Gründerinnen und Gründer, die mit ihrer Idee die Welt verbessern wollen.</p></div>
+      <div data-load data-lang="en"><p>We invest in founders who want to make the world a better place with their idea.</p></div>
       <div data-load><button>startup@econcept.ventures</button></div>
     </div>
   </section>
-  <div class="foot"><div data-load-ui>© 2026 eConcept Ventures</div><div data-load-ui>Impressum · Datenschutz</div></div>
+  <div class="foot"><div data-load-ui>© 2026 eConcept Ventures</div><div><a data-load-ui data-en="Imprint">Impressum</a> · <a data-load-ui data-en="Privacy">Datenschutz</a></div></div>
   <button class="replay" onclick="EconceptIntro.replay()">Replay</button>
 
   <!-- = Before </body> (in Webflow: jsDelivr-URL statt lokalem Pfad) -->

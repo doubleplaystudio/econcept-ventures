@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.0
+
+- Sprachumschalter DE / EN: `data-lang` (Blöcke), `data-en` / `data-de` (Texte), `data-lang-option` / `data-lang-toggle` (Umschalter), Wahl wird gespeichert, `?lang=` in der URL, Crawler sehen Deutsch
+- Head-Snippet erweitert (Sprache vor dem ersten Paint) – bitte in Webflow aktualisieren
+- Staffelung zählt nur sichtbare Elemente (keine Lücken durch die ausgeblendete Sprache)
+
 ## v1.4.0
 
 - Loop ohne Neustart: Blätter-Welle läuft durchgehend (jedes Blatt atmet über 7 s, 1,75 s versetzt) statt Welle + 1 s Pause

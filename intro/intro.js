@@ -112,6 +112,10 @@ span[data-load]{display:inline-block}
 @media (hover: hover){.copy-email-wrapper .copy-email-button:hover .copy-email-icon__wrap{background:var(--copy-hover,#42590e)}}
 .copy-email-wrapper .copy-email-button:focus .copy-email-icon__wrap{background:var(--copy-hover,#42590e)}
 
+/* Sprache – Sicherheitsnetz, falls das Head-Snippet fehlt */
+html[lang^="de"] [data-lang="en"],html[lang^="en"] [data-lang="de"],html:not([lang]) [data-lang="en"]{display:none!important}
+[data-lang-toggle],[data-lang-option]{cursor:pointer}
+
 /* UI Reveal – Nav, Footer: ruhig, ohne Bounce */
 html.ec-js [data-load-ui]:not(.is-done){transition:opacity .8s ${OUT_SINE},translate 1.1s ${OUT_EXPO};transition-delay:var(--ld-delay,0ms)}
 html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 var(--ui-from,-.75rem)}
@@ -275,8 +279,14 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
   };
 
   // gibt den Startzeitpunkt des letzten Textelements zurück
+  // Ausgeblendete Elemente (z. B. die andere Sprache) zählen nicht in die Staffelung,
+  // sie bekommen ihren Endzustand sofort – sonst entstehen Lücken im Ablauf.
+  const visible = (el) => el.getClientRects().length > 0;
+  const showHidden = (els) => els.filter(el => !visible(el)).forEach(el => show(el, 0, 0));
+
   const revealText = (base) => {
-    const els = textEls();
+    const all = textEls(), els = all.filter(visible);
+    showHidden(all);
     els.forEach((el, i) => show(el, base + i * TEXT_STAGGER, TEXT_DURATION));
     return base + Math.max(0, els.length - 1) * TEXT_STAGGER;
   };
@@ -302,7 +312,64 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
     el.__ecDir = uiDir(el);
     if (el.__ecDir === 'bottom') el.style.setProperty('--ui-from', '.75rem');
   });
-  const revealUI = (dir, base) => uiEls(dir).forEach((el, i) => show(el, base + i * UI_STAGGER, UI_DURATION));
+  const revealUI = (dir, base) => {
+    const all = uiEls(dir);
+    showHidden(all);
+    all.filter(visible).forEach((el, i) => show(el, base + i * UI_STAGGER, UI_DURATION));
+  };
+
+  /* ---------- Sprache DE / EN ----------
+     Sprache steht in <html lang>, gesetzt vom Head-Snippet vor dem ersten Paint
+     (Reihenfolge: ?lang=en → gespeicherte Wahl → Browsersprache → Deutsch).
+
+     data-lang="de" / "en"       ganze Blöcke je Sprache (z. B. zwei H1). Die andere Sprache ist ausgeblendet.
+     data-en="…" / data-de="…"   nur Text tauschen, für einfache Elemente ohne Kindelemente
+                                 (Footer-Links, Button-Texte). Fehlt ein Attribut, gilt der Text aus dem Designer.
+     data-lang-option="de"/"en"  setzt die Sprache (Klasse is-active am aktiven Eintrag)
+     data-lang-toggle            wechselt bei Klick zwischen beiden */
+  const LANG_KEY = 'ec-lang';
+  const getLang = () => (root.lang || '').toLowerCase().startsWith('en') ? 'en' : 'de';
+
+  const applyLang = (lang, animate) => {
+    root.lang = lang;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    document.querySelectorAll('[data-en],[data-de]').forEach(el => {
+      const t = el.getAttribute('data-' + lang);
+      el.textContent = t != null ? t : el.__ecOrig;
+    });
+    document.querySelectorAll('[data-lang-option]').forEach(o => {
+      const on = o.getAttribute('data-lang-option') === lang;
+      o.classList.toggle('is-active', on);
+      o.setAttribute('aria-pressed', String(on));
+    });
+    const title = root.getAttribute('data-title-' + lang);
+    if (title) document.title = title;
+
+    if (animate && !REDUCED) {
+      document.querySelectorAll('[data-lang="' + lang + '"],[data-en],[data-de]').forEach(el => {
+        if (!visible(el)) return;
+        el.style.setProperty('--ld-delay', '0ms'); // z. B. Logo-o dreht sofort ein
+        el.animate([{ opacity: 0, translate: '0 .4rem' }, { opacity: 1, translate: '0 0' }],
+          { duration: 500, easing: OUT_EXPO });
+      });
+    }
+    document.dispatchEvent(new CustomEvent('ec:lang', { detail: lang }));
+  };
+
+  const initLang = () => {
+    document.querySelectorAll('[data-en],[data-de]').forEach(el => {
+      if (el.__ecOrig == null) el.__ecOrig = el.textContent;
+    });
+    applyLang(getLang(), false);
+    document.addEventListener('click', (e) => {
+      const opt = e.target.closest('[data-lang-option]');
+      const tog = e.target.closest('[data-lang-toggle]');
+      if (!opt && !tog) return;
+      e.preventDefault();
+      const next = opt ? opt.getAttribute('data-lang-option') : (getLang() === 'de' ? 'en' : 'de');
+      if (next !== getLang()) applyLang(next, true);
+    });
+  };
 
   // Inline-Elemente (z. B. <span> in der H1) laufen als inline-block. Ein <br> am Anfang oder Ende
   // würde dann eine Leerzeile *im* Block erzeugen – deshalb Umbrüche vor/hinter das Element ziehen.
@@ -338,6 +405,7 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
   };
 
   const start = () => {
+    initLang();
     prepareUI();
     hoistBreaks();
     injectCSS();
@@ -348,6 +416,7 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
 
   window.EconceptIntro = {
     replay() { resetText(); run(); },
+    setLang(lang) { if (lang === 'de' || lang === 'en') applyLang(lang, true); },
     refresh() { initLogos(); }
   };
 
