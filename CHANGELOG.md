@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.3
+
+- Sprachwechsel animiert wieder die ganze Inhaltsgruppe (Headline, Subline, Copy-Button); nur der Toggle selbst bleibt immer stehen
+
 ## v1.6.2
 
 - Sprachwechsel animiert nur noch sprachabhängige Blöcke (`data-lang`); Copy-Button und andere gemeinsame Elemente bleiben stehen

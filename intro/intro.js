@@ -363,9 +363,9 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
     }
   });
 
-  /* Wechsel mit Animation: die sprachabhängigen Blöcke (data-lang + data-load, z. B. Headline, Subline)
-     blenden kurz aus, dann kommt die neue Sprache mit genau dem Reveal wie beim Laden (Bounce, 120 ms gestaffelt).
-     Gemeinsame Elemente (Copy-Button), Nav, Footer und das große Logo bleiben stehen. */
+  /* Wechsel mit Animation: die Inhaltsgruppe (alle [data-load]: Headline, Subline, Copy-Button)
+     blendet kurz aus, dann kommt die neue Sprache mit genau dem Reveal wie beim Laden (Bounce, 120 ms gestaffelt).
+     Toggle, Nav, Footer und das große Logo bleiben stehen. */
   const SWITCH_OUT = 180;   // ms Ausblenden
   const SWITCH_START = 60;  // ms bis zum ersten Element nach dem Wechsel
 
@@ -376,8 +376,9 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
 
     if (canAnimate) {
       wantLang = lang;
-      // Nur sprachabhängige Blöcke (data-lang) animieren – gemeinsame Elemente wie der Copy-Button bleiben stehen
-      const langEls = () => textEls().filter(el => el.hasAttribute('data-lang'));
+      // Die Inhaltsgruppe (alle [data-load]: Headline, Subline, Copy-Button) animiert neu –
+      // der Sprach-Toggle selbst nicht, auch wenn er versehentlich data-load trägt
+      const langEls = () => textEls().filter(el => !el.querySelector('[data-lang-option],[data-lang-toggle]') && !el.matches('[data-lang-option],[data-lang-toggle]'));
       const out = langEls().filter(visible);
       const fades = out.map(el => el.animate(
         [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -.5rem' }],
