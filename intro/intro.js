@@ -108,6 +108,13 @@ html.ec-js [data-load]:not(.is-done){transition:opacity .5s ease-out,transform .
 html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load]:not(.is-in){opacity:0!important;transform:translate3d(0,2rem,0)}
 span[data-load]{display:inline-block}
 
+/* Hover-Link (wie Lovable): 1px-Linie in Textfarbe; Hover → Grün, Linie zieht sich nach rechts zurück,
+   beim Verlassen wächst sie von links nach. Attribut: data-hover-link (oder hover-link). Farbe: --hover-link-color */
+:is([data-hover-link],[hover-link]){text-decoration:none;background-image:linear-gradient(currentColor,currentColor);background-position:0 100%;background-repeat:no-repeat;background-size:100% 1px;padding-bottom:.13em;transition:background-size .3s cubic-bezier(.23,1,.32,1),color .15s ease}
+@media (hover: hover) and (pointer: fine){:is([data-hover-link],[hover-link]):hover{color:var(--hover-link-color,#aed649);background-position:100% 100%;background-size:0% 1px}}
+@media (hover: none){:is([data-hover-link],[hover-link]):active{color:var(--hover-link-color,#aed649)}}
+:is([data-hover-link],[hover-link]):focus-visible{color:var(--hover-link-color,#aed649);outline:1px solid currentColor;outline-offset:4px}
+
 /* Copy Email (Baseline) – Copied-Zustand in eConcept-Grün statt Baseline-Blau */
 .copy-email-button[data-copy-button="copied"] .copy-email-icon__wrap{background:var(--copy-active,#628508)!important}
 /* Hover/Focus: Mitte zwischen Default (≈ #222c13 auf dem Hintergrund) und Active #628508 */

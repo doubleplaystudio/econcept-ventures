@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.0
+
+- Neu: `data-hover-link` – Unterstreichung zieht sich bei Hover nach rechts zurück, Text wird grün (wie Lovable-Entwurf)
+
 ## v1.6.3
 
 - Sprachwechsel animiert wieder die ganze Inhaltsgruppe (Headline, Subline, Copy-Button); nur der Toggle selbst bleibt immer stehen

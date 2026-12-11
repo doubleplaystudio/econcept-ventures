@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.6.3/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.7.0/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -55,6 +55,10 @@ Reihenfolge der Sprachwahl: `?lang=en` in der URL → zuletzt gewählte Sprache 
 
 **SEO:** Es gibt eine URL. Google indexiert die deutsche Version; die englische ist für Besucher, nicht für die Suche. Für eine indexierte EN-Version (`/en`, hreflang) wäre Webflow Localization nötig – lohnt sich, sobald die richtige Website steht.
 
+### Hover-Link (ab v1.7.0)
+
+Attribut **`data-hover-link`** (oder `hover-link`) auf einen Link: 1px-Unterstreichung in Textfarbe. Hover → Text wird grün (`#aed649`), die Linie zieht sich nach rechts zurück; beim Verlassen wächst sie von links nach (0,3 s). Touch: grün beim Antippen. Andere Hover-Farbe: CSS-Variable `--hover-link-color`. Schriftgröße, Farbe und Abstände kommen aus der Klasse in Webflow.
+
 ## 3. Custom Code
 
 **Page Settings → Inside `<head>`** (verhindert Aufblitzen des Textes; nach 4 s wird er auf jeden Fall sichtbar, auch wenn das Script mal nicht lädt):
@@ -85,7 +89,7 @@ Reihenfolge der Sprachwahl: `?lang=en` in der URL → zuletzt gewählte Sprache 
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.6.3/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.7.0/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.
