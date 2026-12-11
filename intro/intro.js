@@ -363,9 +363,9 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
     }
   });
 
-  /* Wechsel mit Animation: Headline, Subline, Button (alle sichtbaren [data-load]) blenden kurz aus,
-     dann kommt die neue Sprache mit genau dem Reveal wie beim Laden (Bounce, 120 ms gestaffelt).
-     Nav, Footer und das große Logo bleiben stehen. */
+  /* Wechsel mit Animation: die sprachabhängigen Blöcke (data-lang + data-load, z. B. Headline, Subline)
+     blenden kurz aus, dann kommt die neue Sprache mit genau dem Reveal wie beim Laden (Bounce, 120 ms gestaffelt).
+     Gemeinsame Elemente (Copy-Button), Nav, Footer und das große Logo bleiben stehen. */
   const SWITCH_OUT = 180;   // ms Ausblenden
   const SWITCH_START = 60;  // ms bis zum ersten Element nach dem Wechsel
 
@@ -376,7 +376,9 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
 
     if (canAnimate) {
       wantLang = lang;
-      const out = textEls().filter(visible);
+      // Nur sprachabhängige Blöcke (data-lang) animieren – gemeinsame Elemente wie der Copy-Button bleiben stehen
+      const langEls = () => textEls().filter(el => el.hasAttribute('data-lang'));
+      const out = langEls().filter(visible);
       const fades = out.map(el => el.animate(
         [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -.5rem' }],
         { duration: SWITCH_OUT, easing: 'cubic-bezier(.5, 0, .75, 0)', fill: 'forwards' }));
@@ -385,13 +387,14 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
 
       // Neue Sprache einsetzen, Reveal-Ausgangszustand ohne Transition setzen
       setLangState(lang);
-      const els = textEls();
+      const els = langEls();
       els.forEach(el => { clearTimeout(el.__ecDone); el.style.transition = 'none'; el.classList.remove('is-in', 'is-done'); });
       void document.body.offsetWidth;
       els.forEach(el => { el.style.transition = ''; });
       fades.forEach(f => f.cancel());
       wantLang = null;
-      revealText(SWITCH_START); // inkl. Logo-o, das an .is-in hängt
+      showHidden(els);
+      els.filter(visible).forEach((el, i) => show(el, SWITCH_START + i * TEXT_STAGGER, TEXT_DURATION)); // inkl. Logo-o
     } else {
       setLangState(lang);
     }

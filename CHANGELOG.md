@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.2
+
+- Sprachwechsel animiert nur noch sprachabhängige Blöcke (`data-lang`); Copy-Button und andere gemeinsame Elemente bleiben stehen
+
 ## v1.6.1
 
 - Fix: Nach mehreren Sprachwechseln lief keine Animation mehr – der 4-s-Fallback aus dem Head-Snippet hat das Verstecken abgeschaltet. Läuft das Script, gilt der Fallback jetzt nicht mehr (`ec-ready`)
