@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.5.1/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.6.0/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -48,6 +48,8 @@ Statt der Farb-Attribute gehen auch die CSS-Variablen `--logo-petal` / `--logo-s
 | Einfache Texte ohne Kindelemente (Footer-Links, Button-Texte) | `data-en="Imprint"` bzw. `data-de="…"` | Tauscht nur den Text. Fehlt ein Attribut, gilt der Designer-Text. |
 | Umschalter | `data-lang-option="de"` / `data-lang-option="en"` | Je ein Eintrag; der aktive bekommt die Klasse `is-active` (in Webflow als Combo-Class stylen). Alternativ ein einzelnes Element mit `data-lang-toggle` (wechselt hin und her). **OSMO Toggle Switch:** `data-lang-option` direkt auf die beiden `[data-toggle-btn]`-Buttons; Startzustand, Pill-Position und Pfeiltasten werden synchronisiert. |
 | Seitentitel (optional) | `data-title-de` / `data-title-en` am `<html>` | Im Head-Script ergänzen: `document.documentElement.dataset.titleEn = '…'` |
+
+Beim Wechsel blenden Headline, Subline und Button (alle sichtbaren `data-load`-Elemente) kurz aus und kommen mit demselben Bounce-Reveal wie beim Laden wieder rein, inkl. Logo-o. Nav, Footer und das große Logo bleiben stehen.
 
 Reihenfolge der Sprachwahl: `?lang=en` in der URL → zuletzt gewählte Sprache → Browsersprache → Deutsch. Crawler sehen immer Deutsch.
 
@@ -83,7 +85,7 @@ Reihenfolge der Sprachwahl: `?lang=en` in der URL → zuletzt gewählte Sprache 
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.5.1/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.6.0/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.

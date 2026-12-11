@@ -330,35 +330,65 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
   const LANG_KEY = 'ec-lang';
   const getLang = () => (root.lang || '').toLowerCase().startsWith('en') ? 'en' : 'de';
 
-  const applyLang = (lang, animate) => {
+  // Zielsprache während eines laufenden Wechsels (verhindert Doppel-Auslösung durch Klick + OSMO-Observer)
+  let wantLang = null, switchId = 0;
+  const currentLang = () => wantLang || getLang();
+
+  const setLangState = (lang) => {
     root.lang = lang;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     document.querySelectorAll('[data-en],[data-de]').forEach(el => {
       const t = el.getAttribute('data-' + lang);
       el.textContent = t != null ? t : el.__ecOrig;
     });
-    document.querySelectorAll('[data-lang-option]').forEach(o => {
-      const on = o.getAttribute('data-lang-option') === lang;
-      o.classList.toggle('is-active', on);
-      o.setAttribute('aria-pressed', String(on));
-      // OSMO Toggle Switch: dessen Startzustand (data-toggle-active) und Pill-Position mitziehen
-      if (o.hasAttribute('data-toggle-btn')) {
-        o.toggleAttribute('data-toggle-active', on);
-        o.tabIndex = on ? 0 : -1;
-        const sw = o.closest('[data-toggle-init]');
-        if (on && sw) sw.style.setProperty('--toggle-active', [...sw.querySelectorAll('[data-toggle-btn]')].indexOf(o));
-      }
-    });
     const title = root.getAttribute('data-title-' + lang);
     if (title) document.title = title;
+  };
 
-    if (animate && !REDUCED) {
-      document.querySelectorAll('[data-lang="' + lang + '"],[data-en],[data-de]').forEach(el => {
-        if (!visible(el)) return;
-        el.style.setProperty('--ld-delay', '0ms'); // z. B. Logo-o dreht sofort ein
-        el.animate([{ opacity: 0, translate: '0 .4rem' }, { opacity: 1, translate: '0 0' }],
-          { duration: 500, easing: OUT_EXPO });
-      });
+  const setToggleState = (lang) => document.querySelectorAll('[data-lang-option]').forEach(o => {
+    const on = o.getAttribute('data-lang-option') === lang;
+    o.classList.toggle('is-active', on);
+    o.setAttribute('aria-pressed', String(on));
+    // OSMO Toggle Switch: dessen Startzustand (data-toggle-active) und Pill-Position mitziehen
+    if (o.hasAttribute('data-toggle-btn')) {
+      o.toggleAttribute('data-toggle-active', on);
+      o.tabIndex = on ? 0 : -1;
+      const sw = o.closest('[data-toggle-init]');
+      if (on && sw) sw.style.setProperty('--toggle-active', [...sw.querySelectorAll('[data-toggle-btn]')].indexOf(o));
+    }
+  });
+
+  /* Wechsel mit Animation: Headline, Subline, Button (alle sichtbaren [data-load]) blenden kurz aus,
+     dann kommt die neue Sprache mit genau dem Reveal wie beim Laden (Bounce, 120 ms gestaffelt).
+     Nav, Footer und das große Logo bleiben stehen. */
+  const SWITCH_OUT = 180;   // ms Ausblenden
+  const SWITCH_START = 60;  // ms bis zum ersten Element nach dem Wechsel
+
+  const applyLang = async (lang, animate) => {
+    const id = ++switchId;
+    setToggleState(lang);
+    const canAnimate = animate && !REDUCED && root.classList.contains('ec-js');
+
+    if (canAnimate) {
+      wantLang = lang;
+      const out = textEls().filter(visible);
+      const fades = out.map(el => el.animate(
+        [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 -.5rem' }],
+        { duration: SWITCH_OUT, easing: 'cubic-bezier(.5, 0, .75, 0)', fill: 'forwards' }));
+      await new Promise(r => setTimeout(r, SWITCH_OUT));
+      if (id !== switchId) { fades.forEach(f => f.cancel()); return; } // schneller Doppelklick: nur der letzte zählt
+
+      // Neue Sprache einsetzen, Reveal-Ausgangszustand ohne Transition setzen
+      setLangState(lang);
+      const els = textEls();
+      els.forEach(el => { el.style.transition = 'none'; el.classList.remove('is-in', 'is-done'); });
+      void document.body.offsetWidth;
+      els.forEach(el => { el.style.transition = ''; });
+      fades.forEach(f => f.cancel());
+      wantLang = null;
+      revealText(SWITCH_START); // inkl. Logo-o, das an .is-in hängt
+    } else {
+      setLangState(lang);
     }
     document.dispatchEvent(new CustomEvent('ec:lang', { detail: lang }));
   };
@@ -371,7 +401,7 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
     // OSMO wechselt auch per Pfeiltaste (ohne Klick) → auf data-toggle-active hören
     const mo = new MutationObserver(ms => ms.forEach(m => {
       const o = m.target, l = o.getAttribute('data-lang-option');
-      if (o.hasAttribute('data-toggle-active') && l !== getLang()) applyLang(l, true);
+      if (o.hasAttribute('data-toggle-active') && l !== currentLang()) applyLang(l, true);
     }));
     document.querySelectorAll('[data-lang-option][data-toggle-btn]')
       .forEach(o => mo.observe(o, { attributes: true, attributeFilter: ['data-toggle-active'] }));
@@ -380,8 +410,8 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
       const tog = e.target.closest('[data-lang-toggle]');
       if (!opt && !tog) return;
       e.preventDefault();
-      const next = opt ? opt.getAttribute('data-lang-option') : (getLang() === 'de' ? 'en' : 'de');
-      if (next !== getLang()) applyLang(next, true);
+      const next = opt ? opt.getAttribute('data-lang-option') : (currentLang() === 'de' ? 'en' : 'de');
+      if (next !== currentLang()) applyLang(next, true);
     });
   };
 

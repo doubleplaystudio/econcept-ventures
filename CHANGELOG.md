@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.0
+
+- Sprachwechsel mit Animation: Headline, Subline und Button blenden aus (180 ms) und kommen mit dem Load-Reveal wieder (Bounce, gestaffelt, Logo-o dreht neu ein); Nav, Footer, Logo bleiben stehen
+- Schnelles Doppelklicken: nur der letzte Wechsel zählt
+
 ## v1.5.1
 
 - OSMO Toggle Switch: Startzustand + Pill-Position folgen der Sprache, Wechsel per Pfeiltaste schaltet die Sprache mit
