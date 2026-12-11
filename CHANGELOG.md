@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.5.1
+
+- OSMO Toggle Switch: Startzustand + Pill-Position folgen der Sprache, Wechsel per Pfeiltaste schaltet die Sprache mit
+
 ## v1.5.0
 
 - Sprachumschalter DE / EN: `data-lang` (Blöcke), `data-en` / `data-de` (Texte), `data-lang-option` / `data-lang-toggle` (Umschalter), Wahl wird gespeichert, `?lang=` in der URL, Crawler sehen Deutsch

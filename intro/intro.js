@@ -341,6 +341,13 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
       const on = o.getAttribute('data-lang-option') === lang;
       o.classList.toggle('is-active', on);
       o.setAttribute('aria-pressed', String(on));
+      // OSMO Toggle Switch: dessen Startzustand (data-toggle-active) und Pill-Position mitziehen
+      if (o.hasAttribute('data-toggle-btn')) {
+        o.toggleAttribute('data-toggle-active', on);
+        o.tabIndex = on ? 0 : -1;
+        const sw = o.closest('[data-toggle-init]');
+        if (on && sw) sw.style.setProperty('--toggle-active', [...sw.querySelectorAll('[data-toggle-btn]')].indexOf(o));
+      }
     });
     const title = root.getAttribute('data-title-' + lang);
     if (title) document.title = title;
@@ -361,6 +368,13 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
       if (el.__ecOrig == null) el.__ecOrig = el.textContent;
     });
     applyLang(getLang(), false);
+    // OSMO wechselt auch per Pfeiltaste (ohne Klick) → auf data-toggle-active hören
+    const mo = new MutationObserver(ms => ms.forEach(m => {
+      const o = m.target, l = o.getAttribute('data-lang-option');
+      if (o.hasAttribute('data-toggle-active') && l !== getLang()) applyLang(l, true);
+    }));
+    document.querySelectorAll('[data-lang-option][data-toggle-btn]')
+      .forEach(o => mo.observe(o, { attributes: true, attributeFilter: ['data-toggle-active'] }));
     document.addEventListener('click', (e) => {
       const opt = e.target.closest('[data-lang-option]');
       const tog = e.target.closest('[data-lang-toggle]');
