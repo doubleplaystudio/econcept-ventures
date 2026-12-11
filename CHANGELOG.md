@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.6.1
+
+- Fix: Nach mehreren Sprachwechseln lief keine Animation mehr – der 4-s-Fallback aus dem Head-Snippet hat das Verstecken abgeschaltet. Läuft das Script, gilt der Fallback jetzt nicht mehr (`ec-ready`)
+- Fix: Alte is-done-Timer können eine neue Animation nicht mehr vorzeitig beenden
+
 ## v1.6.0
 
 - Sprachwechsel mit Animation: Headline, Subline und Button blenden aus (180 ms) und kommen mit dem Load-Reveal wieder (Bounce, gestaffelt, Logo-o dreht neu ein); Nav, Footer, Logo bleiben stehen

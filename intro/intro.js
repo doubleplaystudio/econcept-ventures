@@ -103,7 +103,9 @@ svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){ov
 
 /* Text Reveal – Bounce */
 html.ec-js [data-load]:not(.is-done){transition:opacity .5s ease-out,transform .9s cubic-bezier(.34,1.45,.64,1);transition-delay:var(--ld-delay,0ms)}
-html.ec-js:not(.ec-fallback) [data-load]:not(.is-in){opacity:0;transform:translate3d(0,2rem,0)}
+/* ec-ready: Script läuft → Fallback (Head-Snippet nach 4 s) darf das Verstecken nicht mehr abschalten,
+   sonst fehlt bei späteren Sprachwechseln der Ausgangszustand und die Animation */
+html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load]:not(.is-in){opacity:0!important;transform:translate3d(0,2rem,0)}
 span[data-load]{display:inline-block}
 
 /* Copy Email (Baseline) – Copied-Zustand in eConcept-Grün statt Baseline-Blau */
@@ -118,7 +120,7 @@ html[lang^="de"] [data-lang="en"],html[lang^="en"] [data-lang="de"],html:not([la
 
 /* UI Reveal – Nav, Footer: ruhig, ohne Bounce */
 html.ec-js [data-load-ui]:not(.is-done){transition:opacity .8s ${OUT_SINE},translate 1.1s ${OUT_EXPO};transition-delay:var(--ld-delay,0ms)}
-html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 var(--ui-from,-.75rem)}
+html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0!important;translate:0 var(--ui-from,-.75rem)}
 [data-load-ui="bottom"]{--ui-from:.75rem}
 `;
 
@@ -272,10 +274,13 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
     .sort((a, b) => a.o - b.o)
     .map(x => x.el);
 
+  // Timer je Element merken: ein alter Timer aus einem früheren Durchlauf darf
+  // eine neue Animation nicht mittendrin mit is-done beenden
   const show = (el, d, dur) => {
+    clearTimeout(el.__ecDone);
     el.style.setProperty('--ld-delay', d + 'ms');
     el.classList.add('is-in');
-    setTimeout(() => el.classList.add('is-done'), d + dur + 100);
+    el.__ecDone = setTimeout(() => el.classList.add('is-done'), d + dur + 100);
   };
 
   // gibt den Startzeitpunkt des letzten Textelements zurück
@@ -381,7 +386,7 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
       // Neue Sprache einsetzen, Reveal-Ausgangszustand ohne Transition setzen
       setLangState(lang);
       const els = textEls();
-      els.forEach(el => { el.style.transition = 'none'; el.classList.remove('is-in', 'is-done'); });
+      els.forEach(el => { clearTimeout(el.__ecDone); el.style.transition = 'none'; el.classList.remove('is-in', 'is-done'); });
       void document.body.offsetWidth;
       els.forEach(el => { el.style.transition = ''; });
       fades.forEach(f => f.cancel());
@@ -427,7 +432,7 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
   // und das Einblenden wird kürzer, als es sein soll)
   const resetText = () => {
     const els = document.querySelectorAll('[data-load],[data-load-ui]');
-    els.forEach(el => { el.style.transition = 'none'; el.classList.remove('is-in', 'is-done'); });
+    els.forEach(el => { clearTimeout(el.__ecDone); el.style.transition = 'none'; el.classList.remove('is-in', 'is-done'); });
     void document.body.offsetWidth;
     els.forEach(el => { el.style.transition = ''; });
   };
@@ -449,6 +454,7 @@ html.ec-js:not(.ec-fallback) [data-load-ui]:not(.is-in){opacity:0;translate:0 va
   };
 
   const start = () => {
+    if (root.classList.contains('ec-js')) root.classList.add('ec-ready');
     initLang();
     prepareUI();
     hoistBreaks();
