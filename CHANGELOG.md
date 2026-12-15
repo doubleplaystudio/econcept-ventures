@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.8.0
+
+- Neu: `data-logo-style="draw"` – Logo-Animation 1:1 wie Lovable-Vorlage (Converge + Line-Draw + Fill, Stern-In, 900-s-Rotation), ohne Interaktion
+- `?logo=draw` / `?logo=bloom` in der URL zum Vergleichen beider Varianten
+
 ## v1.7.0
 
 - Neu: `data-hover-link` – Unterstreichung zieht sich bei Hover nach rechts zurück, Text wird grün (wie Lovable-Entwurf)

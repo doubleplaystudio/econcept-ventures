@@ -14,7 +14,7 @@ Die Animation ist 1:1 aus Figma Motion übernommen (Datei „velpTEC / e-Concept
 Per jsDelivr über ein Release-Tag:
 
 ```
-https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.7.0/intro/intro.js
+https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.8.0/intro/intro.js
 ```
 
 ## 2. Struktur im Webflow-Designer
@@ -32,6 +32,7 @@ https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.7.0/intro/intr
 | Attribut | Default | Wirkung |
 |---|---|---|
 | `data-logo-bloom` | (leer) = `auto` | `auto`: Bloom einmal, danach Idle Loop · `bloom`: nur Bloom · `idle`: nur Loop (z. B. Footer) · `static`: ohne Bewegung |
+| `data-logo-style` | `bloom` | `bloom`: Double-Play-Version (Bloom → Idle-Loop, interaktiver Stern) · `draw`: Lovable-Vorlage 1:1 (Blätter fliegen ein, Kontur zeichnet sich, Füllung, Stern dreht ein, danach Dauer-Rotation 360° in 900 s, ohne Interaktion). Zum Vergleichen ohne Umbau: `?logo=draw` bzw. `?logo=bloom` an die URL hängen. Für die Lovable-Optik zusätzlich: Logo-Div Opacity 55 %, `data-logo-petal="#223306"`, `data-logo-star="#aed649"`. Konturfarbe: `--logo-stroke` (Default `#5a7a22`) |
 | `data-logo-petal` | `#223306` | Farbe der Blätter. Auf dem dunklen Hintergrund z. B. `#aed649` |
 | `data-logo-star` | `#8f9880` | Farbe des Sterns. Auf dem dunklen Hintergrund z. B. `#d6dcc9` |
 | `data-logo-interactive` | an | Hover, Magnet und Klick (siehe unten). `false` = aus, z. B. für ein Nav-Logo, das verlinkt |
@@ -89,7 +90,7 @@ Attribut **`data-hover-link`** (oder `hover-link`) auf einen Link: 1px-Unterstre
 **Page Settings → Before `</body>`:**
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.7.0/intro/intro.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/doubleplaystudio/econcept-ventures@v1.8.0/intro/intro.js"></script>
 ```
 
 Wichtig: Den alten Text-Reveal-Code (`ld-js` / `data-load` aus dem ersten Schritt) aus dem Head entfernen. Er ist hier enthalten.

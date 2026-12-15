@@ -43,7 +43,7 @@
     ' focusable="false"><g class="ecb-logo">' +
     // Je Element eine innere .ecb-fx-Gruppe: Interaktion (Hover, Klick, Magnet) läuft dort,
     // Bloom und Loop außen – so überschreiben sie sich nicht gegenseitig.
-    ['p1', 'p2', 'p3', 'p4'].map(k => '<g class="ecb-petal ecb-' + k + '"><g class="ecb-fx"><path d="' + PATHS[k] + '"/></g></g>').join('') +
+    ['p1', 'p2', 'p3', 'p4'].map(k => '<g class="ecb-petal ecb-' + k + '"><g class="ecb-fx"><path pathLength="1" d="' + PATHS[k] + '"/></g></g>').join('') +
     '<g class="ecb-star"><g class="ecb-fx ecb-star-fx"><path d="' + PATHS.star + '"/></g></g></g></svg>';
 
   /* ---------- CSS ---------- */
@@ -66,6 +66,25 @@ svg.ecb{overflow:visible!important} /* Webflow-Normalize setzt svg:not(:root){ov
 /* Nur die sichtbaren Formen reagieren, nicht das umgebende Quadrat (Klicks gehen dort durch) */
 [data-logo-bloom].is-interactive{pointer-events:none;-webkit-tap-highlight-color:transparent}
 [data-logo-bloom].is-interactive .ecb path{pointer-events:visiblePainted;cursor:pointer;touch-action:manipulation}
+
+/* Stil „draw“ (Lovable-Vorlage, data-logo-style="draw") – 1:1 übernommen, umgerechnet auf viewBox 1457
+   Blätter fliegen diagonal ein (±201 Einheiten ≙ ±26 px im Original, ±8°), Kontur zeichnet sich (pathLength 1),
+   dann füllen sie sich und die Kontur blendet aus. Stern dreht ab 1,7 s ein. Danach dreht das ganze Logo
+   in 900 s einmal herum (ab 2,6 s, endlos). Kein Hover/Klick (wie im Original). */
+.ecb-p1{--ecb-dx:-201px;--ecb-dy:-201px;--ecb-r:-8deg;--ecb-dl:.15s}
+.ecb-p2{--ecb-dx:201px;--ecb-dy:-201px;--ecb-r:8deg;--ecb-dl:.3s}
+.ecb-p3{--ecb-dx:201px;--ecb-dy:201px;--ecb-r:-8deg;--ecb-dl:.45s}
+.ecb-p4{--ecb-dx:-201px;--ecb-dy:201px;--ecb-r:8deg;--ecb-dl:.6s}
+.ecb.is-draw .ecb-petal{animation:ecb-converge 2s cubic-bezier(.23,1,.32,1) var(--ecb-dl) both}
+.ecb.is-draw .ecb-petal path{stroke:var(--logo-stroke,#5a7a22);stroke-width:3.1;stroke-dasharray:1;animation:ecb-draw 1.5s cubic-bezier(.77,0,.175,1) var(--ecb-dl) both,ecb-fill-in 1s cubic-bezier(.23,1,.32,1) calc(var(--ecb-dl) + .9s) both,ecb-stroke-out 1s cubic-bezier(.23,1,.32,1) calc(var(--ecb-dl) + .9s) both}
+.ecb.is-draw .ecb-star{animation:ecb-star-in 1s cubic-bezier(.23,1,.32,1) 1.7s both}
+.ecb.is-draw .ecb-logo{animation:ecb-spin 900s linear 2.6s infinite}
+@keyframes ecb-converge{from{translate:var(--ecb-dx) var(--ecb-dy);rotate:var(--ecb-r)}to{translate:0 0;rotate:0deg}}
+@keyframes ecb-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ecb-fill-in{from{fill-opacity:0}to{fill-opacity:1}}
+@keyframes ecb-stroke-out{from{stroke-opacity:1}to{stroke-opacity:0}}
+@keyframes ecb-star-in{from{opacity:0;scale:.6;rotate:-45deg}to{opacity:1;scale:1;rotate:0deg}}
+@keyframes ecb-spin{to{rotate:360deg}}
 
 /* Bloom – 2,05 s */
 .ecb.is-bloom .ecb-logo{animation:ecb-logo-turn 2.05s ${OUT_EXPO} both}
@@ -150,9 +169,21 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
   const playLogo = (item) => {
     const { svg, mode } = item;
     clearTimeout(item.timer);
-    svg.classList.remove('is-bloom', 'is-idle');
+    svg.classList.remove('is-bloom', 'is-idle', 'is-draw');
     item.ready = false;
     if (REDUCED || mode === 'static') return 0;
+
+    // Stil „draw“ (Lovable): eine durchgehende Animation inkl. Dauer-Rotation, kein Bloom/Idle-Wechsel
+    if (item.style === 'draw') {
+      void svg.getBoundingClientRect();
+      svg.classList.add('is-draw');
+      item.timer = setTimeout(() => {
+        item.ready = true;
+        item.host.dispatchEvent(new CustomEvent('logo-bloom:done', { bubbles: true }));
+      }, 2700);
+      const afterD = parseFloat(item.host.getAttribute('data-text-after'));
+      return isNaN(afterD) ? TEXT_AFTER_LOGO : afterD;
+    }
     if (mode === 'idle') { svg.classList.add('is-idle'); item.ready = true; return 0; }
 
     void svg.getBoundingClientRect(); // Neustart erzwingen (Replay)
@@ -191,7 +222,9 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
 
   const initInteraction = (item) => {
     const { host, svg } = item;
-    if (REDUCED || item.mode === 'static' || host.getAttribute('data-logo-interactive') === 'false') return;
+    const inter = host.getAttribute('data-logo-interactive');
+    if (REDUCED || item.mode === 'static' || inter === 'false') return;
+    if (item.style === 'draw' && inter !== 'true') return; // Lovable-Stil: wie im Original ohne Interaktion
     host.classList.add('is-interactive');
 
     const star = svg.querySelector('.ecb-star-fx');
@@ -249,6 +282,8 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
     }, { passive: true });
   };
 
+  const urlLogo = () => { try { const v = new URLSearchParams(location.search).get('logo'); return v === 'draw' || v === 'bloom' ? v : null; } catch (e) { return null; } };
+
   const initLogos = () => {
     document.querySelectorAll('[data-logo-bloom]').forEach(host => {
       if (host.__ecb) return;
@@ -262,6 +297,8 @@ html.ec-js:is(.ec-ready,:not(.ec-fallback)) [data-load-ui]:not(.is-in){opacity:0
         host,
         svg: host.querySelector('svg'),
         mode: (host.getAttribute('data-logo-bloom') || 'auto').toLowerCase(), // auto | bloom | idle | static
+        // bloom (Double Play) | draw (Lovable). ?logo=draw / ?logo=bloom in der URL überschreibt – zum Vergleichen
+        style: (urlLogo() || host.getAttribute('data-logo-style') || 'bloom').toLowerCase(),
         timer: 0
       };
       logos.push(item);
